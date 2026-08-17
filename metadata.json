@@ -1,0 +1,6 @@
+{
+  "name": "TravelWise",
+  "description": "Travel smarter. Experience more. Your intelligent travel companion for bespoke journeys and personalized luxury itineraries.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
