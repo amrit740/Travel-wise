@@ -1033,3 +1033,5 @@ export const useCurrentTrip = (): TripContextType => {
   return context;
 };
 
+export const useTrip = useCurrentTrip;
+

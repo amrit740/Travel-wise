@@ -16,15 +16,20 @@ import {
   CreditCard,
   Plus,
   X,
-  Sparkles,
   RefreshCw,
   HardDrive,
+  Edit2,
+  ArrowUpDown,
+  Filter,
+  FileUp,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import {
-  UserStoredFile,
+  type UserStoredFile,
+  type DocumentCategory,
   getUserFilesFromFirestore,
   saveUserFileToFirestore,
+  updateUserFileInFirestore,
   deleteUserFileFromFirestore,
 } from '../lib/userFilesService';
 import { formatDate } from '../lib/utils';
@@ -35,20 +40,55 @@ export const MyFilesPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadCategory, setUploadCategory] = useState<UserStoredFile['category']>('document');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name' | 'size'>('newest');
+
+  // Modals state
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [previewFile, setPreviewFile] = useState<UserStoredFile | null>(null);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [editingFile, setEditingFile] = useState<UserStoredFile | null>(null);
+  const [deletingFile, setDeletingFile] = useState<UserStoredFile | null>(null);
+
+  // Upload Form State
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadName, setUploadName] = useState('');
+  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('document');
+  const [uploadNotes, setUploadNotes] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Edit Form State
+  const [editName, setEditName] = useState('');
+  const [editCategory, setEditCategory] = useState<DocumentCategory>('document');
+  const [editNotes, setEditNotes] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  // Delete Action State
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Toast Notifications
+  const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const showToast = (text: string, type: 'success' | 'error' = 'success') => {
+    setToastMessage({ text, type });
+    setTimeout(() => setToastMessage(null), 4000);
+  };
+
   const loadFiles = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setFiles([]);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const data = await getUserFilesFromFirestore(user.id);
       setFiles(data);
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Error fetching files:', err);
+      showToast('Could not sync vault with server. Loaded offline cache.', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -58,69 +98,171 @@ export const MyFilesPage: React.FC = () => {
     loadFiles();
   }, [user?.id]);
 
-  const notifySuccess = (msg: string) => {
-    setActionSuccess(msg);
-    setTimeout(() => setActionSuccess(null), 3500);
+  // Handle Drag & Drop
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const fileList = event.target.files;
-    if (!fileList || fileList.length === 0 || !user?.id) return;
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
 
-    const file = fileList[0];
-    // Limit to 5MB for fast client-side performance and Firestore doc limit
-    if (file.size > 5 * 1024 * 1024) {
-      alert('File size exceeds 5MB limit. Please upload a smaller document or photo.');
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleSelectFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleSelectFile(e.target.files[0]);
+    }
+  };
+
+  const handleSelectFile = (file: File) => {
+    // 15MB limit
+    if (file.size > 15 * 1024 * 1024) {
+      setUploadError('File exceeds 15MB maximum size. Please choose a smaller document or photo.');
+      return;
+    }
+    setUploadFile(file);
+    setUploadName(file.name);
+    setUploadError(null);
+    setIsUploadModalOpen(true);
+  };
+
+  const handleConfirmUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadFile || !user?.id) {
+      setUploadError('Please select a file to upload.');
       return;
     }
 
     setIsUploading(true);
+    setUploadError(null);
 
     try {
       const reader = new FileReader();
-      reader.onload = async (e) => {
-        const dataUrl = e.target?.result as string;
-        const sizeFormatted =
-          file.size > 1024 * 1024
-            ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-            : `${(file.size / 1024).toFixed(0)} KB`;
-
-        const saved = await saveUserFileToFirestore(user.id, {
-          name: file.name,
-          size: sizeFormatted,
-          size_bytes: file.size,
-          type: file.type || 'application/octet-stream',
-          category: uploadCategory,
-          data_url: dataUrl,
-          notes: `Uploaded on ${new Date().toLocaleDateString()}`,
-        });
-
-        setFiles((prev) => [saved, ...prev.filter((f) => f.id !== saved.id)]);
+      reader.onerror = () => {
         setIsUploading(false);
-        if (fileInputRef.current) fileInputRef.current.value = '';
-        notifySuccess(`File "${file.name}" saved securely in your vault.`);
+        setUploadError('Failed to read file from disk.');
       };
-      reader.readAsDataURL(file);
+
+      reader.onload = async (event) => {
+        try {
+          const dataUrl = event.target?.result as string;
+          const sizeFormatted =
+            uploadFile.size > 1024 * 1024
+              ? `${(uploadFile.size / (1024 * 1024)).toFixed(1)} MB`
+              : `${(uploadFile.size / 1024).toFixed(0)} KB`;
+
+          const newRecord = await saveUserFileToFirestore(user.id, {
+            name: uploadName.trim() || uploadFile.name,
+            size: sizeFormatted,
+            size_bytes: uploadFile.size,
+            type: uploadFile.type || 'application/octet-stream',
+            category: uploadCategory,
+            data_url: dataUrl,
+            notes: uploadNotes.trim(),
+          });
+
+          setFiles((prev) => [newRecord, ...prev.filter((f) => f.id !== newRecord.id)]);
+          setIsUploading(false);
+          setIsUploadModalOpen(false);
+          setUploadFile(null);
+          setUploadName('');
+          setUploadNotes('');
+          if (fileInputRef.current) fileInputRef.current.value = '';
+          showToast(`"${newRecord.name}" securely saved to your Travel Vault.`);
+        } catch (err: any) {
+          setIsUploading(false);
+          setUploadError(err.message || 'Failed to save document. Please try again.');
+        }
+      };
+
+      reader.readAsDataURL(uploadFile);
     } catch (err: any) {
-      alert(err.message || 'Failed to upload file.');
       setIsUploading(false);
+      setUploadError(err.message || 'Upload processing error');
     }
   };
 
-  const handleDelete = async (file: UserStoredFile) => {
-    if (!user?.id) return;
-    if (!window.confirm(`Are you sure you want to delete "${file.name}"?`)) return;
+  // Open Edit Modal
+  const handleOpenEdit = (file: UserStoredFile) => {
+    setEditingFile(file);
+    setEditName(file.name);
+    setEditCategory(file.category);
+    setEditNotes(file.notes || '');
+  };
+
+  // Submit Edit Form
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingFile || !user?.id) return;
+
+    setIsUpdating(true);
+    try {
+      const updated = await updateUserFileInFirestore(editingFile.id, user.id, {
+        name: editName.trim() || editingFile.name,
+        category: editCategory,
+        notes: editNotes.trim(),
+      });
+
+      setFiles((prev) => prev.map((f) => (f.id === updated.id ? updated : f)));
+      if (previewFile?.id === updated.id) setPreviewFile(updated);
+      setEditingFile(null);
+      showToast('Document details updated successfully.');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update document.', 'error');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  // Perform Secure Delete
+  const handleConfirmDelete = async () => {
+    if (!deletingFile || !user?.id) return;
+
+    setIsDeleting(true);
+    setDeleteError(null);
 
     try {
-      await deleteUserFileFromFirestore(file.id, user.id);
-      setFiles((prev) => prev.filter((f) => f.id !== file.id));
-      if (previewFile?.id === file.id) setPreviewFile(null);
-      notifySuccess(`"${file.name}" removed from your storage.`);
+      await deleteUserFileFromFirestore(deletingFile.id, user.id);
+
+      // Remove from UI
+      setFiles((prev) => prev.filter((f) => f.id !== deletingFile.id));
+      if (previewFile?.id === deletingFile.id) setPreviewFile(null);
+
+      const deletedName = deletingFile.name;
+      setDeletingFile(null);
+      showToast(`"${deletedName}" removed permanently from your vault.`);
     } catch (err: any) {
-      alert(err.message || 'Failed to delete file.');
+      console.error('Delete error:', err);
+      setDeleteError(err.message || 'Unable to delete this document. Please check connection and try again.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
+  // Trigger Download
+  const handleDownloadFile = (file: UserStoredFile) => {
+    try {
+      const link = document.createElement('a');
+      link.href = file.data_url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Downloading "${file.name}"...`);
+    } catch (err) {
+      showToast('Failed to download document.', 'error');
+    }
+  };
+
+  // Category Configuration
   const categories: { id: string; label: string; icon: any }[] = [
     { id: 'all', label: 'All Documents', icon: FolderOpen },
     { id: 'ticket', label: 'Tickets & Passes', icon: Ticket },
@@ -130,14 +272,41 @@ export const MyFilesPage: React.FC = () => {
     { id: 'document', label: 'Other Docs', icon: FileText },
   ];
 
-  const filteredFiles = files.filter((f) => {
-    const matchesQuery =
-      f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (f.notes && f.notes.toLowerCase().includes(searchQuery.toLowerCase()));
-    if (!matchesQuery) return false;
-    if (selectedCategory === 'all') return true;
-    return f.category === selectedCategory;
-  });
+  // Calculate live counts per category
+  const categoryCounts = categories.reduce((acc, cat) => {
+    if (cat.id === 'all') {
+      acc[cat.id] = files.length;
+    } else {
+      acc[cat.id] = files.filter((f) => f.category === cat.id).length;
+    }
+    return acc;
+  }, {} as Record<string, number>);
+
+  // Filter and Sort
+  const filteredAndSortedFiles = files
+    .filter((f) => {
+      const matchesQuery =
+        f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (f.notes && f.notes.toLowerCase().includes(searchQuery.toLowerCase()));
+      if (!matchesQuery) return false;
+      if (selectedCategory === 'all') return true;
+      return f.category === selectedCategory;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'newest') {
+        return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+      }
+      if (sortBy === 'oldest') {
+        return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+      }
+      if (sortBy === 'name') {
+        return a.name.localeCompare(b.name);
+      }
+      if (sortBy === 'size') {
+        return (b.size_bytes || 0) - (a.size_bytes || 0);
+      }
+      return 0;
+    });
 
   const totalBytes = files.reduce((acc, f) => acc + (f.size_bytes || 0), 0);
   const formattedTotalStorage =
@@ -148,239 +317,339 @@ export const MyFilesPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Toast Notification */}
-      {actionSuccess && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0B3D2E] text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span className="text-sm font-semibold">{actionSuccess}</span>
+      {toastMessage && (
+        <div
+          className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 ${
+            toastMessage.type === 'error'
+              ? 'bg-rose-950 border border-rose-800 text-rose-100'
+              : 'bg-[#0f172a] border border-slate-700 text-white'
+          }`}
+        >
+          {toastMessage.type === 'error' ? (
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          )}
+          <span className="text-sm font-semibold">{toastMessage.text}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E3E7E2]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e2e8f0]">
         <div>
-          <span className="text-xs uppercase tracking-widest text-[#C8A96B] font-medium block mb-1">
-            Personal Cloud Storage
+          <span className="text-xs uppercase tracking-widest text-[#C59B27] font-semibold block mb-1">
+            Encrypted Travel Storage
           </span>
-          <h1 className="font-serif-title text-3xl sm:text-4xl text-[#0B3D2E] font-medium tracking-tight">
+          <h1 className="font-serif-title text-3xl sm:text-4xl text-[#0f172a] font-medium tracking-tight">
             My Documents & Travel Vault
           </h1>
-          <p className="text-xs sm:text-sm text-[#66736C] font-light mt-1">
-            Secure cloud storage for your boarding passes, hotel confirmations, visa documents, and travel receipts.
+          <p className="text-xs sm:text-sm text-[#64748b] font-light mt-1">
+            Your private database-backed vault for flight passes, hotel vouchers, visa papers, and trip receipts.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B3D2E] hover:bg-[#176B50] text-[#F7F5EF] font-medium text-xs tracking-wider uppercase shadow-md active:scale-98 transition-all border border-[#C8A96B]/30 disabled:opacity-50"
+            type="button"
+            onClick={loadFiles}
+            disabled={isLoading}
+            className="p-2.5 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-700 active:scale-95 transition-all"
+            title="Refresh vault"
           >
-            {isUploading ? (
-              <RefreshCw className="w-4 h-4 animate-spin text-[#C8A96B]" />
-            ) : (
-              <Upload className="w-4 h-4 text-[#C8A96B]" />
-            )}
-            <span>{isUploading ? 'Uploading...' : 'Upload Document'}</span>
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#C59B27]' : ''}`} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] font-medium text-xs tracking-wider uppercase shadow-md active:scale-98 transition-all border border-[#C59B27]/40 cursor-pointer"
+          >
+            <Upload className="w-4 h-4 text-[#C59B27]" />
+            <span>Upload Document</span>
           </button>
           <input
             type="file"
             ref={fileInputRef}
-            onChange={handleFileUpload}
+            onChange={handleFileChange}
             className="hidden"
-            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt"
           />
         </div>
       </div>
 
       {/* Storage Summary Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#FAF9F5] p-5 rounded-3xl border border-[#E3E7E2] flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E]/10 text-[#0B3D2E] flex items-center justify-center">
+        <div className="bg-[#FAFAF8] p-5 rounded-3xl border border-[#e2e8f0] flex items-center gap-4 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#0f172a]/10 text-[#0f172a] flex items-center justify-center">
             <FileCheck className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs text-[#66736C] font-medium">Stored Documents</p>
-            <p className="text-2xl font-bold text-[#18221E]">{files.length} Files</p>
+            <p className="text-xs text-[#64748b] font-medium">Stored Documents</p>
+            <p className="text-2xl font-bold text-[#0f172a]">{files.length} Files</p>
           </div>
         </div>
 
-        <div className="bg-[#FAF9F5] p-5 rounded-3xl border border-[#E3E7E2] flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#C8A96B]/15 text-[#0B3D2E] flex items-center justify-center">
-            <HardDrive className="w-6 h-6" />
+        <div className="bg-[#FAFAF8] p-5 rounded-3xl border border-[#e2e8f0] flex items-center gap-4 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#C59B27]/15 text-[#0f172a] flex items-center justify-center">
+            <HardDrive className="w-6 h-6 text-[#C59B27]" />
           </div>
           <div>
-            <p className="text-xs text-[#66736C] font-medium">Vault Storage Used</p>
-            <p className="text-2xl font-bold text-[#18221E]">{formattedTotalStorage}</p>
+            <p className="text-xs text-[#64748b] font-medium">Vault Storage Used</p>
+            <p className="text-2xl font-bold text-[#0f172a]">{formattedTotalStorage}</p>
           </div>
         </div>
 
-        <div className="bg-[#FAF9F5] p-5 rounded-3xl border border-[#E3E7E2] flex items-center gap-4">
+        <div className="bg-[#FAFAF8] p-5 rounded-3xl border border-[#e2e8f0] flex items-center gap-4 shadow-xs">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
             <Shield className="w-6 h-6 text-emerald-700" />
           </div>
           <div>
-            <p className="text-xs text-[#66736C] font-medium">Security & Isolation</p>
-            <p className="text-sm font-bold text-emerald-900 mt-1 flex items-center gap-1.5">
+            <p className="text-xs text-[#64748b] font-medium">Security & Privacy</p>
+            <p className="text-sm font-bold text-emerald-900 mt-0.5 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-              Owner-Encrypted Vault
+              Isolated User Vault
             </p>
           </div>
         </div>
       </div>
 
-      {/* Upload category selector */}
-      <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-[#E3E7E2] flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-[#18221E]">
-          Target Upload Category:
-        </span>
-        <div className="flex flex-wrap gap-1.5">
-          {(['ticket', 'voucher', 'passport', 'photo', 'document'] as UserStoredFile['category'][]).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setUploadCategory(cat)}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold capitalize transition-all border ${
-                uploadCategory === cat
-                  ? 'bg-[#0B3D2E] text-[#F7F5EF] border-[#0B3D2E]'
-                  : 'bg-white text-[#66736C] border-[#E3E7E2] hover:bg-slate-50'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+      {/* Drag & Drop Quick Dropzone */}
+      <div
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        onClick={() => fileInputRef.current?.click()}
+        className={`p-6 rounded-3xl border-2 border-dashed transition-all cursor-pointer text-center flex flex-col items-center justify-center gap-2 ${
+          isDragging
+            ? 'border-[#C59B27] bg-[#C59B27]/10 scale-[1.01]'
+            : 'border-slate-300 hover:border-slate-400 bg-[#FAFAF8]'
+        }`}
+      >
+        <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center">
+          <FileUp className="w-5 h-5 text-[#0f172a]" />
+        </div>
+        <div>
+          <p className="text-xs sm:text-sm font-semibold text-slate-800">
+            Drag & drop files here, or <span className="text-[#C59B27] underline">browse your device</span>
+          </p>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            Supports PDF, JPG, PNG, WEBP, DOC, DOCX up to 15MB
+          </p>
         </div>
       </div>
 
-      {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto p-1 bg-[#FAF9F5] rounded-2xl border border-[#E3E7E2]">
+      {/* Category Tabs & Search Bar */}
+      <div className="space-y-4">
+        {/* Category Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-[#FAFAF8] rounded-2xl border border-[#e2e8f0]">
           {categories.map((c) => {
             const Icon = c.icon;
             const isSelected = selectedCategory === c.id;
+            const count = categoryCounts[c.id] || 0;
             return (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCategory(c.id)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#0B3D2E] text-[#F7F5EF] font-semibold shadow-xs'
-                    : 'text-[#66736C] hover:text-[#18221E]'
+                    ? 'bg-[#0f172a] text-[#f8fafc] font-semibold shadow-xs'
+                    : 'text-[#64748b] hover:text-[#0f172a] hover:bg-slate-200/60'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{c.label}</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                    isSelected ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-600'
+                  }`}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search documents or notes..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF9F5] border border-[#E3E7E2] focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/20 text-[#18221E]"
-          />
+        {/* Search and Sort Filter Bar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search by file name or notes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white border border-[#e2e8f0] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20 text-[#0f172a]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-auto">
+            <div className="flex items-center gap-1 text-xs text-slate-500 font-medium">
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span>Sort:</span>
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 cursor-pointer"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="name">File Name (A-Z)</option>
+              <option value="size">File Size (Largest)</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      {/* File List / Grid */}
+      {/* File List Grid / Loading / Empty States */}
       {isLoading ? (
-        <div className="p-16 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#0B3D2E]" />
-          <span>Synchronizing your document vault...</span>
+        <div className="p-16 text-center text-slate-400 text-sm flex flex-col items-center justify-center gap-3 bg-white rounded-3xl border border-slate-200">
+          <RefreshCw className="w-6 h-6 animate-spin text-[#C59B27]" />
+          <span className="font-medium text-slate-600">Synchronizing your Travel Vault...</span>
         </div>
-      ) : filteredFiles.length === 0 ? (
-        <div className="p-16 text-center bg-[#FAF9F5] rounded-3xl border border-dashed border-[#E3E7E2] space-y-4">
-          <div className="w-16 h-16 rounded-full bg-[#0B3D2E]/10 text-[#0B3D2E] flex items-center justify-center mx-auto">
-            <FolderOpen className="w-8 h-8 text-[#C8A96B]" />
+      ) : filteredAndSortedFiles.length === 0 ? (
+        <div className="p-16 text-center bg-[#FAFAF8] rounded-3xl border border-dashed border-[#e2e8f0] space-y-4">
+          <div className="w-16 h-16 rounded-full bg-[#0f172a]/10 text-[#0f172a] flex items-center justify-center mx-auto">
+            <FolderOpen className="w-8 h-8 text-[#C59B27]" />
           </div>
           <div className="max-w-md mx-auto">
-            <h3 className="text-base font-bold text-[#18221E]">Your Vault is Empty</h3>
-            <p className="text-xs text-[#66736C] mt-1">
-              Upload your flight tickets, booking confirmations, or passport copies so you can access them anywhere on your trip.
-            </p>
+            {files.length === 0 ? (
+              <>
+                <h3 className="text-base font-bold text-[#0f172a]">Your Travel Vault is empty</h3>
+                <p className="text-xs text-[#64748b] mt-1">
+                  Upload your tickets, hotel vouchers, passport copies, and receipts so you can easily access them anywhere on your travels.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="text-base font-bold text-[#0f172a]">No documents found</h3>
+                <p className="text-xs text-[#64748b] mt-1">
+                  No files match your current category filter or search query "{searchQuery}".
+                </p>
+              </>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B3D2E] hover:bg-[#176B50] text-[#F7F5EF] text-xs font-semibold shadow-sm transition-all"
-          >
-            <Upload className="w-4 h-4 text-[#C8A96B]" />
-            <span>Select File to Upload</span>
-          </button>
+          {files.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-[#C59B27]" />
+              <span>Select File to Upload</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('all');
+                setSearchQuery('');
+              }}
+              className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 transition-colors"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredFiles.map((file) => {
+          {filteredAndSortedFiles.map((file) => {
             const isImage = file.type.startsWith('image/') || file.data_url.startsWith('data:image');
-            const isPdf = file.type === 'application/pdf';
+            const isPdf = file.type === 'application/pdf' || file.data_url.startsWith('data:application/pdf');
 
             return (
               <div
                 key={file.id}
-                className="bg-white rounded-3xl border border-[#E3E7E2] p-5 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group relative overflow-hidden"
+                className="bg-white rounded-3xl border border-[#e2e8f0] p-5 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group relative overflow-hidden"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#FAF9F5] border border-[#E3E7E2] flex items-center justify-center text-[#0B3D2E] overflow-hidden shrink-0">
+                    <div
+                      onClick={() => setPreviewFile(file)}
+                      className="w-12 h-12 rounded-2xl bg-[#FAFAF8] border border-[#e2e8f0] flex items-center justify-center text-[#0f172a] overflow-hidden shrink-0 cursor-pointer hover:border-slate-400 transition-colors"
+                    >
                       {isImage ? (
                         <img
                           src={file.data_url}
                           alt={file.name}
                           className="w-full h-full object-cover"
                         />
+                      ) : isPdf ? (
+                        <FileText className="w-6 h-6 text-amber-600" />
                       ) : (
-                        <FileText className="w-6 h-6 text-[#C8A96B]" />
+                        <FileText className="w-6 h-6 text-[#C59B27]" />
                       )}
                     </div>
 
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FAF9F5] border border-[#E3E7E2] text-[10px] font-bold uppercase text-[#0B3D2E]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FAFAF8] border border-[#e2e8f0] text-[10px] font-bold uppercase tracking-wider text-[#0f172a]">
                       {file.category}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-sm text-[#18221E] truncate group-hover:text-[#0B3D2E] transition-colors">
+                    <h3
+                      onClick={() => setPreviewFile(file)}
+                      className="font-bold text-sm text-[#0f172a] truncate hover:text-[#C59B27] transition-colors cursor-pointer"
+                      title={file.name}
+                    >
                       {file.name}
                     </h3>
-                    <p className="text-[11px] text-[#66736C] mt-0.5">
-                      {file.size} • Uploaded {formatDate(file.created_at)}
+                    <p className="text-[11px] text-[#64748b] mt-0.5">
+                      {file.size} • Added {formatDate(file.created_at)}
                     </p>
                     {file.notes && (
-                      <p className="text-[11px] text-slate-500 italic mt-1 line-clamp-1">
+                      <p className="text-[11px] text-slate-500 italic mt-1 line-clamp-2 bg-slate-50 p-1.5 rounded-lg border border-slate-100">
                         "{file.notes}"
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-[#E3E7E2] flex items-center justify-between gap-2">
+                <div className="pt-4 mt-4 border-t border-[#e2e8f0] flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setPreviewFile(file)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF9F5] hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-white text-xs font-semibold transition-all border border-[#E3E7E2]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAF8] hover:bg-[#0f172a] text-[#0f172a] hover:text-white text-xs font-semibold transition-all border border-[#e2e8f0] cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>View</span>
                   </button>
 
                   <div className="flex items-center gap-1">
-                    <a
-                      href={file.data_url}
-                      download={file.name}
-                      className="p-1.5 rounded-lg text-[#66736C] hover:text-[#0B3D2E] hover:bg-[#FAF9F5] transition-colors"
-                      title="Download document"
-                    >
-                      <Download className="w-4 h-4" />
-                    </a>
                     <button
                       type="button"
-                      onClick={() => handleDelete(file)}
-                      className="p-1.5 rounded-lg text-[#66736C] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      onClick={() => handleOpenEdit(file)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                      title="Edit Document Details"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadFile(file)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                      title="Download file"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeletingFile(file);
+                        setDeleteError(null);
+                      }}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                       title="Delete file"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -393,15 +662,296 @@ export const MyFilesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Preview Modal */}
+      {/* Upload Document Modal */}
+      {isUploadModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#C59B27]/15 flex items-center justify-center text-[#0f172a]">
+                  <Upload className="w-4 h-4 text-[#C59B27]" />
+                </div>
+                <h3 className="font-bold text-slate-900 text-base">Save Document to Vault</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUploadModalOpen(false);
+                  setUploadFile(null);
+                  setUploadError(null);
+                }}
+                className="p-1 rounded-lg hover:bg-slate-100 text-slate-400"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {uploadError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{uploadError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmUpload} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Document Title <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={uploadName}
+                  onChange={(e) => setUploadName(e.target.value)}
+                  placeholder="e.g., Goa Flight Boarding Pass"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20 text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Category
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['ticket', 'voucher', 'passport', 'photo', 'document'] as DocumentCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setUploadCategory(cat)}
+                      className={`px-3 py-2 rounded-xl text-xs font-semibold capitalize border transition-all text-center ${
+                        uploadCategory === cat
+                          ? 'bg-[#0f172a] text-white border-[#0f172a]'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Notes / Trip Reference (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={uploadNotes}
+                  onChange={(e) => setUploadNotes(e.target.value)}
+                  placeholder="e.g., Indigo Flight 6E-204, Seat 12A, PNR: X78YQ"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20 text-slate-900 resize-none"
+                />
+              </div>
+
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs text-slate-600">
+                <span className="truncate max-w-[220px] font-medium">{uploadFile?.name}</span>
+                <span className="text-slate-400 font-mono text-[11px]">
+                  {uploadFile ? `${(uploadFile.size / 1024).toFixed(0)} KB` : ''}
+                </span>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => {
+                    setIsUploadModalOpen(false);
+                    setUploadFile(null);
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUploading}
+                  className="px-5 py-2 rounded-xl text-xs font-semibold bg-[#0f172a] text-white hover:bg-[#1e293b] inline-flex items-center gap-2 shadow-sm disabled:opacity-50"
+                >
+                  {isUploading ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#C59B27]" />
+                      <span>Saving to Vault...</span>
+                    </>
+                  ) : (
+                    <>
+                      <FileCheck className="w-3.5 h-3.5 text-[#C59B27]" />
+                      <span>Save Document</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Document Modal */}
+      {editingFile && (
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800">
+                  <Edit2 className="w-4 h-4 text-[#0f172a]" />
+                </div>
+                <h3 className="font-bold text-slate-900 text-base">Edit Document Details</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingFile(null)}
+                className="p-1 rounded-lg hover:bg-slate-100 text-slate-400"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Document Title <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20 text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Category
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['ticket', 'voucher', 'passport', 'photo', 'document'] as DocumentCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setEditCategory(cat)}
+                      className={`px-3 py-2 rounded-xl text-xs font-semibold capitalize border transition-all text-center ${
+                        editCategory === cat
+                          ? 'bg-[#0f172a] text-white border-[#0f172a]'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Notes / Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20 text-slate-900 resize-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => setEditingFile(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdating}
+                  className="px-5 py-2 rounded-xl text-xs font-semibold bg-[#0f172a] text-white hover:bg-[#1e293b] inline-flex items-center gap-2 shadow-sm disabled:opacity-50"
+                >
+                  {isUpdating ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#C59B27]" />
+                      <span>Updating...</span>
+                    </>
+                  ) : (
+                    <span>Save Changes</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingFile && (
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150 border border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-base">Delete this document?</h3>
+                <p className="text-xs text-slate-500">Permanent removal confirmation</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Are you sure you want to permanently delete{' '}
+              <strong className="text-slate-900 font-semibold">"{deletingFile.name}"</strong>? This document will be permanently removed from your Travel Vault across all devices.
+            </p>
+
+            {deleteError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => {
+                  setDeletingFile(null);
+                  setDeleteError(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white inline-flex items-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
+              >
+                {isDeleting ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Permanently</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Preview / View Modal */}
       {previewFile && (
-        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-3xl w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">{previewFile.name}</h3>
+                <h3 className="font-bold text-slate-900 text-sm truncate max-w-[400px]">{previewFile.name}</h3>
                 <p className="text-xs text-slate-500">
-                  {previewFile.category.toUpperCase()} • {previewFile.size}
+                  {previewFile.category.toUpperCase()} • {previewFile.size} • Added {formatDate(previewFile.created_at)}
                 </p>
               </div>
               <button
@@ -428,28 +978,50 @@ export const MyFilesPage: React.FC = () => {
                 />
               ) : (
                 <div className="p-12 text-center text-slate-500">
-                  <FileText className="w-12 h-12 mx-auto text-[#C8A96B] mb-2" />
+                  <FileText className="w-12 h-12 mx-auto text-[#C59B27] mb-2" />
                   <p className="text-sm font-semibold">{previewFile.name}</p>
                   <p className="text-xs text-slate-400 mt-1">Binary Document File</p>
                 </div>
               )}
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            {previewFile.notes && (
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                <span className="font-bold text-slate-900 block mb-0.5">Notes:</span>
+                <p>{previewFile.notes}</p>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setPreviewFile(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                onClick={() => {
+                  const toDelete = previewFile;
+                  setPreviewFile(null);
+                  setDeletingFile(toDelete);
+                }}
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1.5"
               >
-                Close
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
               </button>
-              <a
-                href={previewFile.data_url}
-                download={previewFile.name}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0B3D2E] text-white hover:bg-[#176B50] inline-flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" /> Download File
-              </a>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewFile(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadFile(previewFile)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0f172a] text-white hover:bg-[#1e293b] inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download File
+                </button>
+              </div>
             </div>
           </div>
         </div>

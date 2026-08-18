@@ -170,15 +170,15 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E3E7E2]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <span className="text-xs uppercase tracking-widest text-[#C8A96B] font-medium block mb-1">
+          <span className="text-xs uppercase tracking-widest text-[#C59B27] font-semibold block mb-1">
             Personal Concierge Desk
           </span>
-          <h1 className="font-serif-title text-3xl sm:text-4xl text-[#0B3D2E] font-medium tracking-tight">
-            My Travel Wise Journeys
+          <h1 className="font-serif-title text-3xl sm:text-4xl text-slate-900 font-medium tracking-tight">
+            My TravelWise Journeys
           </h1>
-          <p className="text-xs sm:text-sm text-[#66736C] font-light mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 font-light mt-1">
             Centralized hub for your bespoke itineraries, live day briefings, and curated experiences.
           </p>
         </div>
@@ -186,40 +186,40 @@ export const DashboardPage: React.FC = () => {
         <div className="flex items-center gap-3 self-start sm:self-auto">
           <Link
             to="/analytics"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-[#F7F5EF] text-[#0B3D2E] font-medium text-xs tracking-wider uppercase border border-[#E3E7E2] shadow-xs transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-800 font-medium text-xs border border-slate-200 shadow-2xs transition-all"
           >
-            <BarChart3 className="w-3.5 h-3.5 text-[#C8A96B]" />
+            <BarChart3 className="w-3.5 h-3.5 text-slate-500" />
             <span>Travel Insights</span>
           </Link>
           <Link
             to="/create-trip"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B3D2E] hover:bg-[#176B50] text-[#F7F5EF] font-medium text-xs tracking-wider uppercase shadow-md active:scale-98 transition-all border border-[#C8A96B]/30"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shadow-xs active:scale-98 transition-all"
           >
-            <TravelWiseLogo variant="emblem" size="xs" theme="dark" className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 text-[#E5C365]" />
             <span>Craft New Journey</span>
           </Link>
         </div>
       </div>
 
       {/* Traveler Personal Insights Quick Ribbon */}
-      <div className="bg-[#FAF9F5] rounded-3xl border border-[#E3E7E2] p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-[#E3E7E2]/60">
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0B3D2E] text-white flex items-center justify-center">
-              <BarChart3 className="w-4 h-4 text-[#C8A96B]" />
+            <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+              <BarChart3 className="w-4 h-4 text-[#E5C365]" />
             </div>
             <div>
-              <h3 className="font-serif-title text-base font-semibold text-[#0B3D2E]">
+              <h3 className="font-serif-title text-base font-semibold text-slate-900">
                 Personal Traveler Insights
               </h3>
-              <p className="text-[11px] text-[#66736C]">
+              <p className="text-[11px] text-slate-500">
                 Your journey metrics, scheduled waypoints, and itinerary allocations.
               </p>
             </div>
           </div>
           <Link
             to="/analytics"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3D2E] hover:text-[#176B50] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-slate-700 transition-colors self-start sm:self-auto"
           >
             <span>Detailed Breakdown</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -227,36 +227,36 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#E3E7E2] shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#66736C]">Total Journeys</span>
-            <p className="font-serif-title text-xl sm:text-2xl font-bold text-[#0B3D2E] mt-0.5">
+          <div className="bg-[#FAFAF8] rounded-2xl p-3 sm:p-4 border border-slate-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Journeys</span>
+            <p className="font-serif-title text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
               {totalTripsCount}
             </p>
-            <span className="text-[10px] text-[#176B50] font-medium">Curated plans</span>
+            <span className="text-[10px] text-slate-500 font-medium">Curated plans</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#E3E7E2] shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#66736C]">Days Explored</span>
-            <p className="font-serif-title text-xl sm:text-2xl font-bold text-[#0B3D2E] mt-0.5">
+          <div className="bg-[#FAFAF8] rounded-2xl p-3 sm:p-4 border border-slate-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Days Explored</span>
+            <p className="font-serif-title text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
               {totalDaysCount}
             </p>
-            <span className="text-[10px] text-[#C8A96B] font-medium">Total itinerary days</span>
+            <span className="text-[10px] text-[#C59B27] font-medium">Total itinerary days</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#E3E7E2] shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#66736C]">Activities Scheduled</span>
-            <p className="font-serif-title text-xl sm:text-2xl font-bold text-[#0B3D2E] mt-0.5">
+          <div className="bg-[#FAFAF8] rounded-2xl p-3 sm:p-4 border border-slate-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Activities Scheduled</span>
+            <p className="font-serif-title text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
               {totalActivitiesCount}
             </p>
-            <span className="text-[10px] text-[#176B50] font-medium">Planned waypoints</span>
+            <span className="text-[10px] text-slate-600 font-medium">Planned waypoints</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#E3E7E2] shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#66736C]">Average Budget</span>
-            <p className="font-serif-title text-lg sm:text-xl font-bold text-[#0B3D2E] mt-0.5 truncate">
+          <div className="bg-[#FAFAF8] rounded-2xl p-3 sm:p-4 border border-slate-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Average Budget</span>
+            <p className="font-serif-title text-lg sm:text-xl font-bold text-slate-900 mt-0.5 truncate">
               {avgBudget > 0 ? formatCurrency(avgBudget, user?.preferences?.preferred_currency || 'INR') : '₹0'}
             </p>
-            <span className="text-[10px] text-amber-700 font-medium">Per journey allocation</span>
+            <span className="text-[10px] text-slate-500 font-medium">Per journey allocation</span>
           </div>
         </div>
       </div>
@@ -283,9 +283,9 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[#E3E7E2]">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
         {/* Status Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#F7F5EF] rounded-2xl w-full sm:w-auto border border-[#E3E7E2]">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 rounded-2xl w-full sm:w-auto border border-slate-200">
           {[
             { id: 'all', label: 'All Journeys' },
             { id: 'planned', label: 'Upcoming / Curated' },
@@ -297,8 +297,8 @@ export const DashboardPage: React.FC = () => {
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-4 py-2 rounded-xl text-xs font-medium transition-all flex-1 sm:flex-initial ${
                 activeTab === tab.id
-                  ? 'bg-white text-[#0B3D2E] shadow-xs border border-[#E3E7E2]'
-                  : 'text-[#66736C] hover:text-[#0B3D2E]'
+                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {tab.label}
@@ -308,13 +308,13 @@ export const DashboardPage: React.FC = () => {
 
         {/* Search Input */}
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-[#66736C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by destination or title..."
-            className="w-full pl-10 pr-4 py-2 rounded-2xl border border-[#E3E7E2] text-xs font-medium bg-white text-[#18221E] focus:border-[#0B3D2E] focus:ring-2 focus:ring-[#0B3D2E]/10 outline-none"
+            className="w-full pl-10 pr-4 py-2 rounded-2xl border border-slate-200 text-xs font-medium bg-white text-slate-900 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-colors"
           />
         </div>
       </div>
@@ -322,25 +322,25 @@ export const DashboardPage: React.FC = () => {
       {/* Trips Grid */}
       {isLoading ? (
         <div className="py-20 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-[#0B3D2E] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-[#66736C] text-xs font-medium">Loading your journeys...</p>
+          <div className="w-8 h-8 border-2 border-slate-900 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-slate-500 text-xs font-medium">Loading your journeys...</p>
         </div>
       ) : filteredTrips.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-[#E3E7E2] p-12 text-center max-w-md mx-auto space-y-4 shadow-xs flex flex-col items-center">
-          <div className="w-20 h-20 rounded-2xl bg-white text-[#0B3D2E] border border-[#C8A96B]/30 flex items-center justify-center p-2 shadow-xs">
+        <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-md mx-auto space-y-4 shadow-xs flex flex-col items-center">
+          <div className="w-16 h-16 rounded-2xl bg-[#FAFAF8] text-slate-900 border border-slate-200 flex items-center justify-center p-2">
             <TravelWiseLogo variant="emblem" size="md" />
           </div>
-          <h3 className="font-serif-title text-xl font-medium text-[#0B3D2E]">No Journeys Found</h3>
-          <p className="text-xs text-[#66736C] font-light leading-relaxed">
+          <h3 className="font-serif-title text-xl font-medium text-slate-900">No Journeys Found</h3>
+          <p className="text-xs text-slate-500 font-light leading-relaxed">
             {searchQuery
               ? `No itineraries matching "${searchQuery}".`
               : 'You haven’t created any travel itineraries yet. Start planning your bespoke journey now.'}
           </p>
           <Link
             to="/create-trip"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B3D2E] text-[#F7F5EF] font-medium text-xs tracking-wider uppercase shadow-xs hover:bg-[#176B50] transition-colors border border-[#C8A96B]/30"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 text-white font-medium text-xs shadow-xs hover:bg-slate-800 transition-colors"
           >
-            <TravelWiseLogo variant="emblem" size="xs" theme="dark" className="w-4 h-4" />
+            <Sparkles className="w-3.5 h-3.5 text-[#E5C365]" />
             <span>Curate Your First Journey</span>
           </Link>
         </div>
@@ -355,23 +355,23 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => navigate(`/trips/${trip.id}`)}
                 className={`group bg-white rounded-3xl border overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between relative ${
                   isCurrentlyActive
-                    ? 'border-[#0B3D2E] ring-2 ring-[#0B3D2E]/10'
-                    : 'border-[#E3E7E2] hover:border-[#A2B3AA]'
+                    ? 'border-slate-900 ring-2 ring-slate-900/10'
+                    : 'border-slate-200 hover:border-slate-300'
                 }`}
               >
                 {/* Image Cover */}
-                <div className="relative h-48 w-full overflow-hidden bg-[#FAF9F5]">
+                <div className="relative h-48 w-full overflow-hidden bg-slate-100">
                   <img
                     src={trip.cover_image}
                     alt={trip.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071F18]/90 via-[#071F18]/30 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
 
                   {/* Active Indicator Badge */}
                   {isCurrentlyActive && (
-                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0B3D2E] text-[#F7F5EF] text-[10px] tracking-wider uppercase font-medium flex items-center gap-1.5 shadow-md border border-[#C8A96B]/40">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C8A96B] animate-pulse" />
+                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] tracking-wider uppercase font-medium flex items-center gap-1.5 shadow-md border border-white/20">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#E5C365] animate-pulse" />
                       <span>Active Focus</span>
                     </div>
                   )}
@@ -381,7 +381,7 @@ export const DashboardPage: React.FC = () => {
                     <span className="text-[10px] uppercase tracking-widest text-[#DFCA9B] font-medium">
                       {trip.destination_country || 'Destination'}
                     </span>
-                    <h3 className="font-serif-title text-lg font-medium truncate text-[#F7F5EF]">{trip.title}</h3>
+                    <h3 className="font-serif-title text-lg font-medium truncate text-white">{trip.title}</h3>
                   </div>
                 </div>
 
@@ -389,22 +389,22 @@ export const DashboardPage: React.FC = () => {
                 <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
                   <div className="space-y-2.5">
                     {/* Meta stats */}
-                    <div className="grid grid-cols-2 gap-2 text-xs text-[#66736C]">
+                    <div className="grid grid-cols-2 gap-2 text-xs text-slate-500">
                       <div className="flex items-center gap-1.5 font-light">
-                        <Calendar className="w-3.5 h-3.5 text-[#0B3D2E] shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-700 shrink-0" />
                         <span className="truncate">{trip.duration} Days</span>
                       </div>
                       <div className="flex items-center gap-1.5 font-light">
-                        <Users className="w-3.5 h-3.5 text-[#0B3D2E] shrink-0" />
+                        <Users className="w-3.5 h-3.5 text-slate-700 shrink-0" />
                         <span className="truncate">
                           {trip.traveler_type || `${trip.travelers} Guests`}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-1 border-t border-[#E3E7E2]">
-                      <span className="text-[#66736C] font-light">Est. Investment</span>
-                      <span className="font-serif-title font-medium text-sm text-[#0B3D2E]">
+                    <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                      <span className="text-slate-500 font-light">Est. Investment</span>
+                      <span className="font-serif-title font-medium text-sm text-slate-900">
                         {formatCurrency(trip.total_budget, trip.currency)}
                       </span>
                     </div>
@@ -414,7 +414,7 @@ export const DashboardPage: React.FC = () => {
                       {(trip.travel_style || []).slice(0, 3).map((st) => (
                         <span
                           key={st}
-                          className="px-2 py-0.5 rounded-md bg-[#F7F5EF] text-[10px] font-medium text-[#66736C] border border-[#E3E7E2]"
+                          className="px-2 py-0.5 rounded-md bg-[#FAFAF8] text-[10px] font-medium text-slate-600 border border-slate-200"
                         >
                           {st}
                         </span>
@@ -423,14 +423,14 @@ export const DashboardPage: React.FC = () => {
                   </div>
 
                   {/* Card Bottom Actions */}
-                  <div className="pt-3 border-t border-[#E3E7E2] flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={(e) => handleSelectActiveTrip(e, trip)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                         isCurrentlyActive
-                          ? 'bg-[#0B3D2E] text-[#F7F5EF]'
-                          : 'bg-[#F7F5EF] hover:bg-[#E3E7E2] text-[#18221E] border border-[#E3E7E2]'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-[#FAFAF8] hover:bg-slate-100 text-slate-700 border border-slate-200'
                       }`}
                     >
                       {isCurrentlyActive ? 'Current Focus' : 'Set as Focus'}
@@ -440,7 +440,7 @@ export const DashboardPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={(e) => handleDuplicate(e, trip.id)}
-                        className="p-1.5 rounded-lg text-[#66736C] hover:text-[#0B3D2E] hover:bg-[#F7F5EF] transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                         title="Duplicate Trip"
                       >
                         <Copy className="w-4 h-4" />
@@ -448,7 +448,7 @@ export const DashboardPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={(e) => handleDelete(e, trip.id)}
-                        className="p-1.5 rounded-lg text-[#66736C] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                         title="Delete Trip"
                       >
                         <Trash2 className="w-4 h-4" />

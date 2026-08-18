@@ -37,7 +37,7 @@ interface PostTripReportModalProps {
   trip: Trip;
 }
 
-const COLORS = ['#0B3D2E', '#C8A96B', '#176B50', '#2563eb', '#f97316', '#8b5cf6'];
+const COLORS = ['#0F172A', '#C59B27', '#475569', '#2563eb', '#f97316', '#8b5cf6'];
 
 export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
   isOpen,
@@ -94,26 +94,26 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-[#0B3D2E]/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"
         />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-[#E3E7E2] overflow-hidden z-10 max-h-[92vh] flex flex-col"
+          className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 max-h-[92vh] flex flex-col"
         >
           {/* Header */}
-          <div className="p-6 bg-gradient-to-r from-[#0B3D2E] to-[#176B50] text-[#F7F5EF] flex items-center justify-between border-b border-[#07261D]">
+          <div className="p-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between border-b border-slate-700">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#C8A96B]/20 border border-[#C8A96B]/40 flex items-center justify-center">
-                <BarChart3 className="w-5 h-5 text-[#C8A96B]" />
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-[#C59B27]/40 flex items-center justify-center">
+                <BarChart3 className="w-5 h-5 text-[#E5C365]" />
               </div>
               <div>
-                <span className="text-[10px] uppercase tracking-widest text-[#C8A96B] font-semibold block">
+                <span className="text-[10px] uppercase tracking-widest text-[#E5C365] font-semibold block">
                   Post-Journey Executive Briefing
                 </span>
-                <h2 className="font-serif-title text-2xl font-medium tracking-tight text-[#F7F5EF]">
+                <h2 className="font-serif-title text-2xl font-medium tracking-tight text-white">
                   Your TravelWise Travel Report
                 </h2>
               </div>
@@ -123,7 +123,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
               <button
                 type="button"
                 onClick={handleShareReport}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#F7F5EF] transition-colors"
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
                 title="Share report"
               >
                 <Share2 className="w-4 h-4" />
@@ -131,7 +131,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#F7F5EF] transition-colors"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -139,12 +139,12 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
           </div>
 
           {/* Body */}
-          <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-[#F7F5EF]/40">
+          <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-slate-50">
             {/* Top Key Metrics Banner */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-white p-4 rounded-2xl border border-[#E3E7E2] shadow-xs text-center">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Spent</span>
-                <span className="text-xl font-bold text-[#0B3D2E] block mt-1">
+                <span className="text-xl font-bold text-slate-900 block mt-1">
                   {formatCurrency(totalSpent, trip.currency)}
                 </span>
                 <span className="text-[11px] text-emerald-700 font-medium">
@@ -152,7 +152,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
                 </span>
               </div>
 
-              <div className="bg-white p-4 rounded-2xl border border-[#E3E7E2] shadow-xs text-center">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Distance Explored</span>
                 <span className="text-xl font-bold text-sky-800 block mt-1">
                   ~{estimatedDistanceCoveredKm} km
@@ -162,7 +162,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
                 </span>
               </div>
 
-              <div className="bg-white p-4 rounded-2xl border border-[#E3E7E2] shadow-xs text-center">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Places Visited</span>
                 <span className="text-xl font-bold text-purple-800 block mt-1">
                   {completedActivitiesCount} / {totalActivitiesCount}
@@ -172,7 +172,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
                 </span>
               </div>
 
-              <div className="bg-white p-4 rounded-2xl border border-[#E3E7E2] shadow-xs text-center">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Time Saved</span>
                 <span className="text-xl font-bold text-emerald-700 block mt-1">
                   {timeSavedViaOptimizerHrs} hrs
@@ -186,8 +186,8 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
             {/* Charts Section */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Category Spending Donut Chart */}
-              <div className="bg-white rounded-2xl p-5 border border-[#E3E7E2] shadow-xs space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B3D2E]">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
                   Spending Breakdown by Category
                 </h4>
                 <div className="h-48 w-full flex items-center justify-center">
@@ -210,7 +210,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-[11px] text-[#66736C]">
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-[11px] text-slate-500">
                   {categoryData.map((entry, idx) => (
                     <div key={entry.name} className="flex items-center gap-1.5">
                       <span
@@ -224,8 +224,8 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
               </div>
 
               {/* Daily Spending Trajectory */}
-              <div className="bg-white rounded-2xl p-5 border border-[#E3E7E2] shadow-xs space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B3D2E]">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
                   Daily Spend Progression vs Target
                 </h4>
                 <div className="h-48 w-full">
@@ -234,8 +234,8 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
                       <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(val: number) => formatCurrency(val, trip.currency)} />
-                      <Bar dataKey="spent" name="Spent" fill="#0B3D2E" radius={[6, 6, 0, 0]} />
-                      <Bar dataKey="budget" name="Daily Target" fill="#C8A96B" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="spent" name="Spent" fill="#0F172A" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="budget" name="Daily Target" fill="#C59B27" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -246,23 +246,23 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
             </div>
 
             {/* Travel Highlights & Certificate Summary */}
-            <div className="bg-white rounded-2xl p-5 border border-[#E3E7E2] shadow-xs space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B3D2E]">
-                <Sparkles className="w-4 h-4 text-[#C8A96B]" />
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-900">
+                <Sparkles className="w-4 h-4 text-[#C59B27]" />
                 <span>TravelWise Journey Highlights for {trip.destination}</span>
               </div>
-              <p className="text-xs text-[#66736C] font-light leading-relaxed">
+              <p className="text-xs text-slate-600 font-light leading-relaxed">
                 You successfully experienced {completedActivitiesCount} curated landmarks, authentic restaurants, and cultural activities in {trip.destination}. By following TravelWise’s cluster routing, you saved approximately <strong>{timeSavedViaOptimizerHrs} hours</strong> of transit time and maintained a high sustainability Eco Score of <strong>84/100</strong>.
               </p>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="p-4 bg-white border-t border-[#E3E7E2] flex items-center justify-between">
+          <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-between">
             <button
               type="button"
               onClick={handleShareReport}
-              className="px-4 py-2 rounded-xl border border-[#E3E7E2] text-xs font-semibold text-[#0B3D2E] hover:bg-[#F7F5EF] flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 hover:bg-slate-50 flex items-center gap-1.5"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Share Travel Report</span>
@@ -271,7 +271,7 @@ export const PostTripReportModal: React.FC<PostTripReportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] text-[#F7F5EF] text-xs font-semibold hover:bg-[#176B50] transition-colors"
+              className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
             >
               Done
             </button>

@@ -78,22 +78,22 @@ export const TripEditPage: React.FC = () => {
       <button
         type="button"
         onClick={() => navigate(`/trips/${id}`)}
-        className="mb-6 inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-orange-600 transition-colors"
+        className="mb-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#64748b] hover:text-[#0f172a] transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4 text-[#C59B27]" />
         <span>Back to Itinerary</span>
       </button>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xl overflow-hidden">
-        <div className="bg-slate-900 text-white p-6 sm:p-8">
-          <span className="text-xs uppercase font-bold text-orange-400">Settings</span>
+      <div className="bg-white rounded-3xl border border-[#e2e8f0] shadow-xl overflow-hidden">
+        <div className="bg-[#0f172a] text-white p-6 sm:p-8 border-b border-[#C59B27]/30">
+          <span className="text-xs uppercase font-bold text-[#C59B27] tracking-wider">Settings</span>
           <h1 className="text-2xl font-bold font-display mt-1">Edit Trip Details</h1>
-          <p className="text-xs text-slate-400 mt-1">Update title, dates, budget targets, and notes for {trip?.destination}</p>
+          <p className="text-xs text-slate-300 mt-1">Update title, dates, budget targets, and notes for {trip?.destination}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Trip Title *
             </label>
             <input
@@ -101,25 +101,25 @@ export const TripEditPage: React.FC = () => {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 font-bold text-slate-900 outline-none"
+              className="w-full px-4 py-3 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] focus:ring-4 focus:ring-[#0f172a]/10 font-bold text-[#0f172a] outline-none bg-[#FAFAF8]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
                 Start Date
               </label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 text-sm font-semibold outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] focus:border-[#0f172a] text-sm font-semibold outline-none bg-[#FAFAF8]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
                 End Date
               </label>
               <input
@@ -127,75 +127,75 @@ export const TripEditPage: React.FC = () => {
                 value={endDate}
                 min={startDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 text-sm font-semibold outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] focus:border-[#0f172a] text-sm font-semibold outline-none bg-[#FAFAF8]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Target Total Budget ({trip?.currency || 'INR'})
             </label>
             <input
               type="number"
               value={budget}
               onChange={(e) => setBudget(Number(e.target.value))}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 font-bold text-base outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] focus:border-[#0f172a] font-bold text-base outline-none bg-[#FAFAF8]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
                 Accommodation Preference
               </label>
               <input
                 type="text"
                 value={accommodation}
                 onChange={(e) => setAccommodation(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 text-xs font-semibold outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] focus:border-[#0f172a] text-xs font-semibold outline-none bg-[#FAFAF8]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
                 Transportation Preference
               </label>
               <input
                 type="text"
                 value={transportation}
                 onChange={(e) => setTransportation(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 text-xs font-semibold outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] focus:border-[#0f172a] text-xs font-semibold outline-none bg-[#FAFAF8]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Trip Overview & Summary
             </label>
             <textarea
               rows={3}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              className="w-full p-4 rounded-2xl border border-slate-200 focus:border-orange-500 text-xs text-slate-800 leading-relaxed outline-none"
+              className="w-full p-4 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] text-xs text-[#0f172a] leading-relaxed outline-none bg-[#FAFAF8]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#e2e8f0]">
             <button
               type="button"
               onClick={() => navigate(`/trips/${id}`)}
-              className="px-5 py-2.5 rounded-xl text-slate-600 font-semibold text-xs hover:bg-slate-100"
+              className="px-5 py-2.5 rounded-xl text-[#64748b] font-semibold text-xs hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md flex items-center gap-1.5 active:scale-95 transition-all"
+              className="px-6 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] font-bold text-xs shadow-md border border-[#C59B27]/30 flex items-center gap-1.5 active:scale-95 transition-all"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4 text-[#C59B27]" />
               {isSaving ? 'Saving Changes...' : 'Save Trip'}
             </button>
           </div>

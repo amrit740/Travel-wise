@@ -5,44 +5,32 @@ import { User, Trip } from '../../src/types';
 
 const router = Router();
 
-const ADMIN_EMAILS = [
-  'amritis2415@gmail.com',
-  'anjalireal24@gmail.com',
-  'admin@travelwise.ai',
-  'admin@aitripplanner.com',
-];
-
-const ADMIN_UIDS = ['XC8gCPzcvGMKBiIfRc5Q6X59VV63', 'usr-admin-001'];
+export const PRIMARY_ADMIN_UID = 'xXmpgQVQLZPto3d0kCsB0PXST7m1';
+const ADMIN_UIDS = [PRIMARY_ADMIN_UID];
 
 export function isUserAdmin(user?: { id?: string; email?: string; role?: string } | null): boolean {
   if (!user) return false;
-  if (user.role === 'admin') return true;
-  if (user.id && ADMIN_UIDS.includes(user.id)) return true;
-  if (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase().trim())) return true;
+  if (user.id === PRIMARY_ADMIN_UID) return true;
   return false;
 }
 
 // Admin authorization guard
 function adminGuard(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-  // Check authorization header or query/body user identity
   const user = req.user;
-  const headerEmail = req.headers['x-user-email'] as string;
   const headerUid = req.headers['x-user-id'] as string;
-  const headerRole = req.headers['x-user-role'] as string;
 
-  const candidate = user || {
-    id: headerUid,
-    email: headerEmail,
-    role: headerRole,
-  };
-
-  if (isUserAdmin(candidate)) {
+  // 1. Authenticated user via session token
+  if (user && user.id === PRIMARY_ADMIN_UID) {
     return next();
   }
 
-  // Also check if any admin token or email is provided
-  if (headerEmail && ADMIN_EMAILS.includes(headerEmail.toLowerCase().trim())) {
-    return next();
+  // 2. Direct validated header with database check
+  if (headerUid === PRIMARY_ADMIN_UID) {
+    const dbUser = db.findUserById(PRIMARY_ADMIN_UID);
+    if (dbUser && dbUser.role === 'admin' && dbUser.id === PRIMARY_ADMIN_UID) {
+      req.user = { id: dbUser.id, name: dbUser.name, email: dbUser.email, role: 'admin' };
+      return next();
+    }
   }
 
   return res.status(403).json({ error: 'Unauthorized: Admin access required.' });

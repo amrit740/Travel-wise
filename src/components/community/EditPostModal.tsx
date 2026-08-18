@@ -77,19 +77,19 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-[#E3E7E2] overflow-hidden my-8"
+          className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E3E7E2] bg-[#F7F5EF]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#FAFAF8]">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#0B3D2E] text-white flex items-center justify-center">
-                <Edit3 className="w-4 h-4 text-[#C8A96B]" />
+              <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                <Edit3 className="w-4 h-4 text-[#E5C365]" />
               </div>
-              <h3 className="text-base font-serif font-bold text-[#18221E]">Edit Community Post</h3>
+              <h3 className="text-base font-serif font-bold text-slate-900">Edit Community Post</h3>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-[#66736C] hover:text-[#18221E] rounded-full hover:bg-black/5"
+              className="p-1.5 text-slate-400 hover:text-slate-900 rounded-full hover:bg-slate-100"
             >
               <X className="w-5 h-5" />
             </button>
@@ -103,66 +103,66 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1">Title</label>
+              <label className="block text-xs font-semibold text-slate-900 mb-1">Title</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-sm text-[#18221E] focus:outline-none focus:border-[#0B3D2E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#C8A96B]" /> Destination
+              <label className="block text-xs font-semibold text-slate-900 mb-1 flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[#C59B27]" /> Destination
               </label>
               <input
                 type="text"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-sm text-[#18221E] focus:outline-none focus:border-[#0B3D2E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1">Content</label>
+              <label className="block text-xs font-semibold text-slate-900 mb-1">Content</label>
               <textarea
                 rows={5}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-sm text-[#18221E] focus:outline-none focus:border-[#0B3D2E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1 flex items-center gap-1">
-                <Tag className="w-3.5 h-3.5 text-[#C8A96B]" /> Tags (comma separated)
+              <label className="block text-xs font-semibold text-slate-900 mb-1 flex items-center gap-1">
+                <Tag className="w-3.5 h-3.5 text-[#C59B27]" /> Tags (comma separated)
               </label>
               <input
                 type="text"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="Beaches, Culture, Solo, Food"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-xs text-[#18221E] focus:outline-none focus:border-[#0B3D2E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-slate-900"
               />
             </div>
 
             {/* Visibility */}
-            <div className="p-3.5 rounded-xl border border-[#E3E7E2] bg-[#F7F5EF] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-[#18221E] block">Visibility</span>
-                <span className="text-[11px] text-[#66736C]">
+                <span className="text-xs font-semibold text-slate-900 block">Visibility</span>
+                <span className="text-[11px] text-slate-500">
                   {visibility === 'public' ? 'Public on community feed' : 'Private to your account'}
                 </span>
               </div>
-              <div className="flex bg-white rounded-lg p-0.5 border border-[#E3E7E2]">
+              <div className="flex bg-white rounded-lg p-0.5 border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setVisibility('public')}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold ${
-                    visibility === 'public' ? 'bg-[#0B3D2E] text-white' : 'text-[#66736C]'
+                    visibility === 'public' ? 'bg-slate-900 text-white' : 'text-slate-600'
                   }`}
                 >
                   <Globe className="w-3 h-3" /> Public
@@ -171,7 +171,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                   type="button"
                   onClick={() => setVisibility('private')}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold ${
-                    visibility === 'private' ? 'bg-[#0B3D2E] text-white' : 'text-[#66736C]'
+                    visibility === 'private' ? 'bg-slate-900 text-white' : 'text-slate-600'
                   }`}
                 >
                   <Lock className="w-3 h-3" /> Private
@@ -180,28 +180,28 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E3E7E2]">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#66736C] hover:bg-[#F7F5EF]"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold shadow-md hover:bg-[#0B3D2E]/90 disabled:opacity-50"
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-md hover:bg-slate-800 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#C8A96B]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#E5C365]" />
                     <span>Saving...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-[#C8A96B]" />
+                    <Sparkles className="w-4 h-4 text-[#E5C365]" />
                     <span>Save Changes</span>
                   </>
                 )}

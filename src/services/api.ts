@@ -238,11 +238,20 @@ export const apiTrips = {
 export const apiPlaces = {
   getDestinations: () => request<DestinationInfo[]>('/api/destinations'),
 
-  getPlaces: (params?: { destination?: string; category?: string }) => {
+  getPlaces: (params?: { destination?: string; category?: string; query?: string; search?: string }) => {
     const query = new URLSearchParams();
     if (params?.destination) query.append('destination', params.destination);
     if (params?.category) query.append('category', params.category);
+    if (params?.query || params?.search) query.append('query', params.query || params.search || '');
     return request<Place[]>(`/api/places?${query.toString()}`);
+  },
+
+  searchPlaces: (params: { q: string; destination?: string; category?: string }) => {
+    const query = new URLSearchParams();
+    query.append('q', params.q);
+    if (params.destination) query.append('destination', params.destination);
+    if (params.category) query.append('category', params.category);
+    return request<Place[]>(`/api/places/search?${query.toString()}`);
   },
 
   getPlaceById: (id: string) => request<Place>(`/api/places/${id}`),
@@ -378,10 +387,10 @@ export const apiCommunity = {
   getComments: (postId: string) =>
     request<{ comments: any[] }>(`/api/community/posts/${postId}/comments`),
 
-  addComment: (postId: string, content: string) =>
+  addComment: (postId: string, content: string, parentCommentId?: string) =>
     request<{ comment: any; message: string }>(`/api/community/posts/${postId}/comments`, {
       method: 'POST',
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, parent_comment_id: parentCommentId }),
     }),
 
   updateComment: (commentId: string, content: string) =>
@@ -403,6 +412,30 @@ export const apiCommunity = {
   getSavedPosts: () =>
     request<{ posts: any[] }>('/api/community/saved'),
 
+  toggleFollow: (userId: string) =>
+    request<{ is_following: boolean; followers_count: number; following_count: number; message: string }>(
+      `/api/community/users/${userId}/follow`,
+      { method: 'POST' }
+    ),
+
+  getFollowers: (userId: string) =>
+    request<{ followers: any[]; count: number }>(`/api/community/users/${userId}/followers`),
+
+  getFollowing: (userId: string) =>
+    request<{ following: any[]; count: number }>(`/api/community/users/${userId}/following`),
+
+  getNotifications: () =>
+    request<{ notifications: any[]; unread_count: number }>('/api/community/notifications'),
+
+  markNotificationRead: (id: string) =>
+    request<{ success: boolean }>(`/api/community/notifications/${id}/read`, { method: 'PUT' }),
+
+  markAllNotificationsRead: () =>
+    request<{ success: boolean; message: string }>('/api/community/notifications/read-all', { method: 'PUT' }),
+
+  deleteNotification: (id: string) =>
+    request<{ success: boolean }>(`/api/community/notifications/${id}`, { method: 'DELETE' }),
+
   reportPost: (postId: string, data: { reason: string; details?: string }) =>
     request<{ report: any; message: string }>(`/api/community/posts/${postId}/report`, {
       method: 'POST',
@@ -411,4 +444,23 @@ export const apiCommunity = {
 
   getPublicProfile: (userId: string) =>
     request<{ profile: any }>(`/api/community/users/${userId}`),
+};
+
+// Files & Travel Vault API
+export const apiFiles = {
+  getAll: () => request<any[]>('/api/files'),
+  create: (data: any) =>
+    request<any>('/api/files', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  update: (id: string, data: any) =>
+    request<any>(`/api/files/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  delete: (id: string) =>
+    request<{ success: boolean; message: string }>(`/api/files/${id}`, {
+      method: 'DELETE',
+    }),
 };

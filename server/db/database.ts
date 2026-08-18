@@ -17,6 +17,9 @@ import {
   SavedCommunityPost,
   CommunityReport,
   PublicUserProfile,
+  UserFollow,
+  CommunityNotification,
+  UserStoredFile,
 } from '../../src/types/index';
 
 // Data storage files for persistence
@@ -37,6 +40,9 @@ export interface DatabaseSchema {
   community_comments: CommunityComment[];
   saved_community_posts: SavedCommunityPost[];
   community_reports: CommunityReport[];
+  user_follows: UserFollow[];
+  community_notifications: CommunityNotification[];
+  user_files?: UserStoredFile[];
   analytics_events: Array<{
     id: string;
     event_name: string;
@@ -169,34 +175,34 @@ export const SEED_DESTINATIONS: DestinationInfo[] = [
     highlighted_tags: ['Adventure', 'Nature', 'Mountains', 'Spiritual'],
   },
   {
-    name: 'Paris',
-    country: 'France',
-    region: 'Europe',
-    tagline: 'The City of Light, romance, art, and haute cuisine',
+    name: 'Agra',
+    country: 'India',
+    region: 'Uttar Pradesh',
+    tagline: 'Timeless Mughal grandeur, marble poetry & world heritage monuments',
     description:
-      'Iconic monuments like the Eiffel Tower, the Louvre museum, sidewalk bistros, Seine river cruises, and charming Montmartre cobblestone paths.',
-    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80',
-    popular_for: ['Eiffel Tower', 'Louvre Museum', 'Cafes', 'Fine Dining', 'Fashion'],
-    best_season: 'Apr – Oct',
-    avg_budget_per_day: 12000,
-    latitude: 48.8566,
-    longitude: 2.3522,
-    highlighted_tags: ['Cultural', 'Food & Cuisine', 'Historical', 'Luxury'],
+      'Home to the iconic Taj Mahal, majestic Agra Fort, and Fatehpur Sikri. Renowned for marble inlay craftsmanship, Petha confections, and rich Mughal history.',
+    image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80',
+    popular_for: ['Taj Mahal', 'Agra Fort', 'Fatehpur Sikri', 'Marble Inlay', 'Mughal Cuisine'],
+    best_season: 'Oct – Mar',
+    avg_budget_per_day: 3200,
+    latitude: 27.1751,
+    longitude: 78.0421,
+    highlighted_tags: ['Historical', 'Cultural', 'Photography', 'Heritage'],
   },
   {
-    name: 'Tokyo',
-    country: 'Japan',
-    region: 'East Asia',
-    tagline: 'Futuristic neon skyline blended with tranquil ancient shrines',
+    name: 'Manali & Himachal Valleys',
+    country: 'India',
+    region: 'Himachal Pradesh',
+    tagline: 'Snow-capped Himalayan peaks, pine forests & alpine adventure trails',
     description:
-      'A harmonious world of neon skyscrapers, Michelin-starred ramen and sushi, historic Senso-ji temple, anime districts, and immaculate transit.',
-    image: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
-    popular_for: ['Sushi & Ramen', 'Futuristic Tech', 'Ancient Shrines', 'Shopping', 'Anime'],
-    best_season: 'Mar – May & Sep – Nov',
-    avg_budget_per_day: 14000,
-    latitude: 35.6762,
-    longitude: 139.6503,
-    highlighted_tags: ['Cultural', 'Food & Cuisine', 'Nightlife', 'Adventure'],
+      'Nestled in the Beas River valley, famed for Solang Valley adventure sports, Rohtang Pass glaciers, ancient cedar temples, and high-altitude cafes.',
+    image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80',
+    popular_for: ['Solang Valley', 'Rohtang Pass', 'Hadimba Temple', 'Paragliding', 'River Rafting'],
+    best_season: 'Oct – Jun (Winter Snow & Summer Escape)',
+    avg_budget_per_day: 3500,
+    latitude: 32.2432,
+    longitude: 77.1892,
+    highlighted_tags: ['Adventure', 'Nature', 'Mountains', 'Relaxation'],
   },
 ];
 
@@ -676,88 +682,88 @@ export const SEED_PLACES: Place[] = [
     tags: ['Street Food', 'Old Delhi', 'Culinary', 'Heritage'],
   },
 
-  // Paris Places
+  // Agra Places
   {
-    id: 'place-par-1',
-    name: 'Eiffel Tower & Champ de Mars',
-    destination: 'Paris',
+    id: 'place-agr-1',
+    name: 'Taj Mahal & Mughal Charbagh Gardens',
+    destination: 'Agra',
     category: 'Attraction',
-    sub_category: 'World Iconic Monument',
+    sub_category: 'UNESCO World Heritage Wonder',
     description:
-      'The breathtaking symbol of Paris soaring 330 meters above the Seine river. Summit panoramic views and dazzling evening sparkle light show every hour on the hour.',
-    latitude: 48.8584,
-    longitude: 2.2945,
+      'The breathtaking white marble mausoleum built by Mughal Emperor Shah Jahan for Mumtaz Mahal. Features mesmerizing symmetry, floral pietra dura inlay, and reflection pools.',
+    latitude: 27.1751,
+    longitude: 78.0421,
     rating: 4.9,
-    reviews_count: 24000,
+    reviews_count: 38000,
     price_level: '$$',
-    estimated_cost: 2600,
-    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
-    address: 'Champ de Mars, 5 Av. Anatole France, 75007 Paris, France',
-    opening_hours: '09:00 AM - 11:45 PM',
-    best_time_to_visit: 'Twilight hour into nighttime illumination',
-    tags: ['Iconic', 'Views', 'Romance', 'Architecture'],
+    estimated_cost: 250,
+    image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80',
+    address: 'Dharmapuri, Forest Colony, Tajganj, Agra, Uttar Pradesh 282001',
+    opening_hours: '06:00 AM - 06:30 PM (Closed Fridays)',
+    best_time_to_visit: 'Dawn sunrise for golden glow or sunset across Yamuna river',
+    tags: ['Iconic', 'Mughal Architecture', 'UNESCO World Wonder', 'Heritage'],
   },
   {
-    id: 'place-par-2',
-    name: 'Louvre Museum & Glass Pyramid',
-    destination: 'Paris',
+    id: 'place-agr-2',
+    name: 'Agra Fort & Diwan-i-Khas',
+    destination: 'Agra',
     category: 'Attraction',
-    sub_category: 'World Heritage Art Museum',
+    sub_category: 'Mughal Imperial Red Sandstone Fort',
     description:
-      'Former royal palace housing over 35,000 priceless works including Da Vinci’s Mona Lisa, Venus de Milo, and the Winged Victory of Samothrace.',
-    latitude: 48.8606,
-    longitude: 2.3376,
+      'Massive 16th-century fortress of red sandstone encompassing Jahangiri Mahal, Khas Mahal, Sheesh Mahal mirror palace, and panoramic views of the Taj Mahal.',
+    latitude: 27.1795,
+    longitude: 78.0211,
     rating: 4.8,
-    reviews_count: 19800,
-    price_level: '$$',
-    estimated_cost: 1800,
-    image: 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=800&q=80',
-    address: 'Rue de Rivoli, 75001 Paris, France',
-    opening_hours: '09:00 AM - 06:00 PM (Closed Tuesdays)',
-    best_time_to_visit: 'Morning opening or Friday evening hours',
-    tags: ['Art', 'Museum', 'History', 'Mona Lisa'],
+    reviews_count: 22000,
+    price_level: '$',
+    estimated_cost: 150,
+    image: 'https://images.unsplash.com/photo-1585136917195-23c2a1e67fa2?auto=format&fit=crop&w=800&q=80',
+    address: 'Agra Fort, Rakabganj, Agra, Uttar Pradesh 282003',
+    opening_hours: '06:00 AM - 06:00 PM',
+    best_time_to_visit: 'Morning hours for intricate sandstone photography',
+    tags: ['Fort', 'History', 'Mughal Grandeur', 'Architecture'],
   },
 
-  // Tokyo Places
+  // Manali Places
   {
-    id: 'place-tok-1',
-    name: 'Shibuya Crossing & Shibuya Sky Observation Deck',
-    destination: 'Tokyo',
+    id: 'place-mnl-1',
+    name: 'Solang Valley & Rohtang Alpine Route',
+    destination: 'Manali',
     category: 'Attraction',
-    sub_category: 'City Skyline & Neon Scramble',
+    sub_category: 'Himalayan Adventure & Snow Point',
     description:
-      'The world’s busiest pedestrian crossing surrounded by massive giant LED screens and the open-air 360-degree glass rooftop observatory atop Shibuya Scramble Square.',
-    latitude: 35.6595,
-    longitude: 139.7005,
+      'High-altitude Himalayan valley famed for year-round adventure sports including paragliding, zorbing, skiing, snowmobiling, and spectacular glacier viewpoints.',
+    latitude: 32.3166,
+    longitude: 77.1578,
     rating: 4.8,
-    reviews_count: 14500,
+    reviews_count: 18500,
     price_level: '$$',
-    estimated_cost: 1600,
-    image: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80',
-    address: '2 Chome-24-12 Shibuya, Tokyo 150-0002, Japan',
-    opening_hours: '10:00 AM - 10:30 PM',
-    best_time_to_visit: '05:30 PM for sunset transitioning into cyberpunk neon night',
-    tags: ['Skyline', 'Neon', 'Photography', 'Iconic'],
+    estimated_cost: 1200,
+    image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80',
+    address: 'Solang Valley, Vashisht, Manali, Himachal Pradesh 175131',
+    opening_hours: '09:00 AM - 06:00 PM',
+    best_time_to_visit: 'Morning for clear skies, crisp mountain air & active sports',
+    tags: ['Adventure', 'Snow Valley', 'Paragliding', 'Himalayas'],
   },
   {
-    id: 'place-tok-2',
-    name: 'Senso-ji Ancient Temple & Nakamise Dori',
-    destination: 'Tokyo',
+    id: 'place-mnl-2',
+    name: 'Hadimba Devi Ancient Cedar Temple',
+    destination: 'Manali',
     category: 'Attraction',
-    sub_category: 'Asakusa Buddhist Temple',
+    sub_category: 'Historic Wooden Pagoda Temple',
     description:
-      'Tokyo’s oldest temple founded in 645 AD, entered via the grand Kaminarimon Thunder Gate and a lively traditional market street selling melonpan and artisan crafts.',
-    latitude: 35.7148,
-    longitude: 139.7967,
-    rating: 4.8,
-    reviews_count: 13200,
+      'Built in 1553 AD amidst dense deodar cedar forests (Dhungri Van Vihar), featuring four-tiered wooden pagoda architecture and intricate brass carvings.',
+    latitude: 32.2483,
+    longitude: 77.1812,
+    rating: 4.7,
+    reviews_count: 16400,
     price_level: '$',
-    estimated_cost: 100,
-    image: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=800&q=80',
-    address: '2 Chome-3-1 Asakusa, Taito City, Tokyo 111-0032, Japan',
-    opening_hours: 'Main Hall 06:00 AM - 05:00 PM',
-    best_time_to_visit: 'Morning for peaceful contemplation',
-    tags: ['Culture', 'Historic', 'Temple', 'Street Snack'],
+    estimated_cost: 50,
+    image: 'https://images.unsplash.com/photo-1593181824359-56ce28929b28?auto=format&fit=crop&w=800&q=80',
+    address: 'Hadimba Temple Rd, Old Manali, Manali, Himachal Pradesh 175131',
+    opening_hours: '08:00 AM - 06:00 PM',
+    best_time_to_visit: 'Morning peaceful walk through giant Himalayan deodars',
+    tags: ['Heritage', 'Spiritual', 'Wood Architecture', 'Cedar Forest'],
   },
 ];
 
@@ -771,14 +777,14 @@ const INITIAL_DEMO_USER: User & { password_hash: string } = {
   email: 'anjalireal24@gmail.com',
   password_hash: DEMO_PASSWORD_HASH,
   profile_image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-  role: 'admin',
+  role: 'user',
   created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
 };
 
 const INITIAL_ADMIN_USER: User & { password_hash: string } = {
-  id: 'usr-admin-001',
-  name: 'System Admin',
-  email: 'admin@aitripplanner.com',
+  id: 'xXmpgQVQLZPto3d0kCsB0PXST7m1',
+  name: 'TravelWise Administrator',
+  email: 'admin@travelwise.ai',
   password_hash: ADMIN_PASSWORD_HASH,
   profile_image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
   role: 'admin',
@@ -1232,6 +1238,28 @@ class Database {
           if (!parsed.community_comments) parsed.community_comments = [];
           if (!parsed.saved_community_posts) parsed.saved_community_posts = [];
           if (!parsed.community_reports) parsed.community_reports = [];
+          if (!parsed.user_follows) parsed.user_follows = [];
+          if (!parsed.community_notifications) parsed.community_notifications = [];
+          if (!parsed.user_files) parsed.user_files = [];
+
+          // Authoritative admin role sanitation: Only xXmpgQVQLZPto3d0kCsB0PXST7m1 is active admin
+          if (Array.isArray(parsed.users)) {
+            parsed.users = parsed.users.map((u: any) => {
+              if (u.id === 'xXmpgQVQLZPto3d0kCsB0PXST7m1') {
+                return { ...u, role: 'admin' };
+              }
+              // Revoke admin from any other account
+              if (u.role === 'admin') {
+                return { ...u, role: 'user' };
+              }
+              return u;
+            });
+
+            // Ensure the primary admin exists
+            if (!parsed.users.some((u: any) => u.id === 'xXmpgQVQLZPto3d0kCsB0PXST7m1')) {
+              parsed.users.push(INITIAL_ADMIN_USER);
+            }
+          }
           return parsed;
         }
       }
@@ -1254,6 +1282,8 @@ class Database {
       community_comments: [],
       saved_community_posts: [],
       community_reports: [],
+      user_follows: [],
+      community_notifications: [],
       analytics_events: [
         {
           id: 'evt-1',
@@ -1299,16 +1329,31 @@ class Database {
   }
 
   createUser(user: User & { password_hash: string }) {
-    this.data.users.push(user);
+    const role: 'user' | 'admin' = user.id === 'xXmpgQVQLZPto3d0kCsB0PXST7m1' ? 'admin' : 'user';
+    const safeToInsert: User & { password_hash: string } = { ...user, role };
+    this.data.users.push(safeToInsert);
     this.save();
-    const { password_hash, ...safeUser } = user;
+    const { password_hash, ...safeUser } = safeToInsert;
     return safeUser;
   }
 
   updateUser(id: string, updates: Partial<User>) {
     const idx = this.data.users.findIndex((u) => u.id === id);
     if (idx === -1) return null;
-    this.data.users[idx] = { ...this.data.users[idx], ...updates, updated_at: new Date().toISOString() };
+    const current = this.data.users[idx];
+    let sanitizedRole: 'user' | 'admin' = (updates.role as 'user' | 'admin') || current.role || 'user';
+    if (id === 'xXmpgQVQLZPto3d0kCsB0PXST7m1') {
+      sanitizedRole = 'admin';
+    } else if (sanitizedRole === 'admin') {
+      sanitizedRole = 'user';
+    }
+
+    this.data.users[idx] = {
+      ...current,
+      ...updates,
+      role: sanitizedRole,
+      updated_at: new Date().toISOString(),
+    };
     this.save();
     const { password_hash, ...safeUser } = this.data.users[idx];
     return safeUser;
@@ -1320,10 +1365,14 @@ class Database {
 
   upsertUser(user: Partial<User> & { id: string; email: string; name?: string }) {
     const idx = this.data.users.findIndex((u) => u.id === user.id || u.email.toLowerCase() === user.email.toLowerCase());
+    const isTargetAdmin = user.id === 'xXmpgQVQLZPto3d0kCsB0PXST7m1';
+    const computedRole: 'user' | 'admin' = isTargetAdmin ? 'admin' : 'user';
+
     if (idx >= 0) {
       this.data.users[idx] = {
         ...this.data.users[idx],
         ...user,
+        role: computedRole,
         updated_at: new Date().toISOString(),
       };
       this.save();
@@ -1335,7 +1384,7 @@ class Database {
         name: user.name || user.email.split('@')[0] || 'Traveler',
         email: user.email,
         profile_image: user.profile_image || `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80`,
-        role: user.role || (['anjalireal24@gmail.com', 'admin@travelwise.ai', 'admin@aitripplanner.com', 'amritis2415@gmail.com'].includes(user.email.toLowerCase()) ? 'admin' : 'user'),
+        role: computedRole,
         status: (user as any).status || 'active',
         password_hash: DEMO_PASSWORD_HASH,
         created_at: user.created_at || new Date().toISOString(),
@@ -1804,7 +1853,7 @@ class Database {
     tag?: string;
     destination?: string;
     post_type?: string;
-    filter?: 'latest' | 'popular' | 'most_liked';
+    filter?: 'latest' | 'popular' | 'most_liked' | 'following';
     author_id?: string;
     user_id?: string; // current user for is_liked/is_saved and private posts
     limit?: number;
@@ -1824,6 +1873,12 @@ class Database {
       }
       return true;
     });
+
+    // Following feed filter
+    if (options.filter === 'following' && options.user_id) {
+      const followingIds = this.getUserFollowingIds(options.user_id);
+      list = list.filter((p) => followingIds.includes(p.author_id));
+    }
 
     // Destination filter
     if (options.destination && options.destination !== 'All') {
@@ -1981,15 +2036,32 @@ class Database {
       is_liked = false;
     } else {
       // Like
+      const fullUser = this.findUserById(userId);
+      const actorName = userName || fullUser?.name || 'Traveler';
+      const actorImage = fullUser?.profile_image;
+
       this.data.community_likes.push({
         id: `like-${postId}-${userId}`,
         post_id: postId,
         user_id: userId,
-        user_name: userName || 'Traveler',
+        user_name: actorName,
         created_at: new Date().toISOString(),
       });
       post.likes_count = (post.likes_count || 0) + 1;
       is_liked = true;
+
+      // Trigger notification if liker is not author
+      if (post.author_id && post.author_id !== userId) {
+        this.createCommunityNotification({
+          recipient_id: post.author_id,
+          actor_id: userId,
+          actor_name: actorName,
+          actor_image: actorImage,
+          type: 'like',
+          post_id: post.id,
+          post_title: post.title,
+        });
+      }
     }
 
     this.save();
@@ -2000,11 +2072,31 @@ class Database {
     return (this.data.community_likes || []).filter((l) => l.post_id === postId);
   }
 
-  // --- Comments ---
+  // --- Comments & Threaded Replies ---
   getCommunityPostComments(postId: string): CommunityComment[] {
-    return (this.data.community_comments || [])
+    const allComments = (this.data.community_comments || [])
       .filter((c) => c.post_id === postId)
       .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+    // Build hierarchy: root comments with nested replies
+    const rootComments: CommunityComment[] = [];
+    const replyMap = new Map<string, CommunityComment[]>();
+
+    allComments.forEach((c) => {
+      if (c.parent_comment_id) {
+        const existing = replyMap.get(c.parent_comment_id) || [];
+        existing.push(c);
+        replyMap.set(c.parent_comment_id, existing);
+      } else {
+        rootComments.push({ ...c, replies: [] });
+      }
+    });
+
+    // Attach replies
+    return rootComments.map((root) => ({
+      ...root,
+      replies: replyMap.get(root.id) || [],
+    }));
   }
 
   addCommunityComment(comment: Omit<CommunityComment, 'id' | 'created_at'>): CommunityComment {
@@ -2015,12 +2107,52 @@ class Database {
       ...comment,
       id: `comm-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
       created_at: new Date().toISOString(),
+      replies: [],
     };
 
     if (!this.data.community_comments) this.data.community_comments = [];
     this.data.community_comments.push(newComment);
 
     post.comments_count = (post.comments_count || 0) + 1;
+
+    // Trigger notifications
+    const fullUser = this.findUserById(comment.user_id);
+    const actorName = comment.user_name || fullUser?.name || 'Traveler';
+    const actorImage = comment.user_image || fullUser?.profile_image;
+
+    if (comment.parent_comment_id) {
+      // Find parent comment author
+      const parentComment = this.data.community_comments.find((c) => c.id === comment.parent_comment_id);
+      if (parentComment && parentComment.user_id !== comment.user_id) {
+        this.createCommunityNotification({
+          recipient_id: parentComment.user_id,
+          actor_id: comment.user_id,
+          actor_name: actorName,
+          actor_image: actorImage,
+          type: 'reply',
+          post_id: post.id,
+          post_title: post.title,
+          comment_id: newComment.id,
+          comment_text: newComment.content,
+        });
+      }
+    } else {
+      // Top-level comment -> notify post author
+      if (post.author_id && post.author_id !== comment.user_id) {
+        this.createCommunityNotification({
+          recipient_id: post.author_id,
+          actor_id: comment.user_id,
+          actor_name: actorName,
+          actor_image: actorImage,
+          type: 'comment',
+          post_id: post.id,
+          post_title: post.title,
+          comment_id: newComment.id,
+          comment_text: newComment.content,
+        });
+      }
+    }
+
     this.save();
     return newComment;
   }
@@ -2048,11 +2180,17 @@ class Database {
     }
 
     const postId = comment.post_id;
-    this.data.community_comments.splice(idx, 1);
+    // Also delete any child replies
+    const childReplies = this.data.community_comments.filter((c) => c.parent_comment_id === commentId);
+    const totalDeleted = 1 + childReplies.length;
+
+    this.data.community_comments = this.data.community_comments.filter(
+      (c) => c.id !== commentId && c.parent_comment_id !== commentId
+    );
 
     const post = (this.data.community_posts || []).find((p) => p.id === postId);
     if (post) {
-      post.comments_count = Math.max(0, (post.comments_count || 1) - 1);
+      post.comments_count = Math.max(0, (post.comments_count || totalDeleted) - totalDeleted);
     }
 
     this.save();
@@ -2102,6 +2240,169 @@ class Database {
     });
   }
 
+  // --- Follow System ---
+  getUserFollowingIds(userId: string): string[] {
+    return (this.data.user_follows || [])
+      .filter((f) => f.follower_id === userId)
+      .map((f) => f.following_id);
+  }
+
+  isUserFollowing(followerId: string, followingId: string): boolean {
+    if (!this.data.user_follows) return false;
+    return this.data.user_follows.some((f) => f.follower_id === followerId && f.following_id === followingId);
+  }
+
+  getUserFollowersCount(userId: string): number {
+    return (this.data.user_follows || []).filter((f) => f.following_id === userId).length;
+  }
+
+  getUserFollowingCount(userId: string): number {
+    return (this.data.user_follows || []).filter((f) => f.follower_id === userId).length;
+  }
+
+  toggleFollowUser(
+    followerId: string,
+    followingId: string
+  ): { is_following: boolean; followers_count: number; following_count: number } {
+    if (followerId === followingId) {
+      throw new Error('Cannot follow yourself');
+    }
+
+    if (!this.data.user_follows) this.data.user_follows = [];
+    const idx = this.data.user_follows.findIndex(
+      (f) => f.follower_id === followerId && f.following_id === followingId
+    );
+
+    let is_following = false;
+    if (idx >= 0) {
+      // Unfollow
+      this.data.user_follows.splice(idx, 1);
+      is_following = false;
+    } else {
+      // Follow
+      this.data.user_follows.push({
+        id: `follow-${followerId}-${followingId}`,
+        follower_id: followerId,
+        following_id: followingId,
+        created_at: new Date().toISOString(),
+      });
+      is_following = true;
+
+      // Trigger follow notification
+      const follower = this.findUserById(followerId);
+      this.createCommunityNotification({
+        recipient_id: followingId,
+        actor_id: followerId,
+        actor_name: follower?.name || 'A traveler',
+        actor_image: follower?.profile_image,
+        type: 'follow',
+      });
+    }
+
+    this.save();
+
+    return {
+      is_following,
+      followers_count: this.getUserFollowersCount(followingId),
+      following_count: this.getUserFollowingCount(followerId),
+    };
+  }
+
+  getUserFollowers(userId: string): Array<{ id: string; name: string; profile_image?: string; created_at: string }> {
+    const follows = (this.data.user_follows || []).filter((f) => f.following_id === userId);
+    return follows.map((f) => {
+      const user = this.findUserById(f.follower_id);
+      return {
+        id: f.follower_id,
+        name: user?.name || 'Traveler',
+        profile_image: user?.profile_image,
+        created_at: f.created_at,
+      };
+    });
+  }
+
+  getUserFollowing(userId: string): Array<{ id: string; name: string; profile_image?: string; created_at: string }> {
+    const follows = (this.data.user_follows || []).filter((f) => f.follower_id === userId);
+    return follows.map((f) => {
+      const user = this.findUserById(f.following_id);
+      return {
+        id: f.following_id,
+        name: user?.name || 'Traveler',
+        profile_image: user?.profile_image,
+        created_at: f.created_at,
+      };
+    });
+  }
+
+  // --- Community Notifications ---
+  createCommunityNotification(
+    notif: Omit<CommunityNotification, 'id' | 'is_read' | 'created_at'>
+  ): CommunityNotification {
+    const newNotif: CommunityNotification = {
+      ...notif,
+      id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+      is_read: false,
+      created_at: new Date().toISOString(),
+    };
+
+    if (!this.data.community_notifications) this.data.community_notifications = [];
+    this.data.community_notifications.unshift(newNotif);
+
+    // Keep notification array bounded
+    if (this.data.community_notifications.length > 500) {
+      this.data.community_notifications = this.data.community_notifications.slice(0, 500);
+    }
+
+    this.save();
+    return newNotif;
+  }
+
+  getUserNotifications(userId: string): CommunityNotification[] {
+    return (this.data.community_notifications || [])
+      .filter((n) => n.recipient_id === userId)
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  }
+
+  markNotificationAsRead(userId: string, notifId: string): boolean {
+    const notif = (this.data.community_notifications || []).find(
+      (n) => n.id === notifId && n.recipient_id === userId
+    );
+    if (!notif) return false;
+    notif.is_read = true;
+    this.save();
+    return true;
+  }
+
+  markAllNotificationsAsRead(userId: string): boolean {
+    let updated = false;
+    (this.data.community_notifications || []).forEach((n) => {
+      if (n.recipient_id === userId && !n.is_read) {
+        n.is_read = true;
+        updated = true;
+      }
+    });
+    if (updated) this.save();
+    return true;
+  }
+
+  deleteNotification(userId: string, notifId: string): boolean {
+    const initialLen = (this.data.community_notifications || []).length;
+    this.data.community_notifications = (this.data.community_notifications || []).filter(
+      (n) => !(n.id === notifId && n.recipient_id === userId)
+    );
+    if (this.data.community_notifications.length !== initialLen) {
+      this.save();
+      return true;
+    }
+    return false;
+  }
+
+  getUnreadNotificationCount(userId: string): number {
+    return (this.data.community_notifications || []).filter(
+      (n) => n.recipient_id === userId && !n.is_read
+    ).length;
+  }
+
   // --- Reports ---
   createCommunityReport(report: Omit<CommunityReport, 'id' | 'status' | 'created_at'>): CommunityReport {
     const newReport: CommunityReport = {
@@ -2130,13 +2431,16 @@ class Database {
   }
 
   // --- Public User Profile ---
-  getPublicUserProfile(userId: string): PublicUserProfile | null {
+  getPublicUserProfile(userId: string, viewerUserId?: string): PublicUserProfile | null {
     const user = this.data.users.find((u) => u.id === userId);
     if (!user) return null;
 
     const prefs = this.data.user_preferences.find((p) => p.user_id === userId);
     const userPosts = (this.data.community_posts || []).filter((p) => p.author_id === userId && p.visibility === 'public');
     const userTrips = (this.data.trips || []).filter((t) => t.user_id === userId);
+    const followersCount = this.getUserFollowersCount(userId);
+    const followingCount = this.getUserFollowingCount(userId);
+    const isFollowing = viewerUserId ? this.isUserFollowing(viewerUserId, userId) : false;
 
     return {
       id: user.id,
@@ -2148,7 +2452,70 @@ class Database {
       created_at: user.created_at,
       posts_count: userPosts.length,
       trips_count: userTrips.length,
+      followers_count: followersCount,
+      following_count: followingCount,
+      is_following: isFollowing,
     };
+  }
+
+  // --- User Files & Documents (Travel Vault) ---
+  getUserFiles(userId: string): UserStoredFile[] {
+    if (!this.data.user_files) this.data.user_files = [];
+    return this.data.user_files
+      .filter((f) => f.user_id === userId)
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  }
+
+  saveUserFile(userId: string, fileData: Partial<UserStoredFile>): UserStoredFile {
+    if (!this.data.user_files) this.data.user_files = [];
+    const now = new Date().toISOString();
+    const fileId = fileData.id || `file-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+    const newFile: UserStoredFile = {
+      id: fileId,
+      user_id: userId,
+      name: fileData.name || 'Untitled Document',
+      size: fileData.size || '0 KB',
+      size_bytes: fileData.size_bytes || 0,
+      type: fileData.type || 'application/octet-stream',
+      category: fileData.category || 'document',
+      data_url: fileData.data_url || '',
+      storage_path: fileData.storage_path || '',
+      notes: fileData.notes || '',
+      created_at: fileData.created_at || now,
+      updated_at: now,
+    };
+    const existingIndex = this.data.user_files.findIndex((f) => f.id === fileId);
+    if (existingIndex >= 0) {
+      this.data.user_files[existingIndex] = newFile;
+    } else {
+      this.data.user_files.unshift(newFile);
+    }
+    this.save();
+    return newFile;
+  }
+
+  updateUserFile(fileId: string, userId: string, updates: Partial<UserStoredFile>): UserStoredFile | null {
+    if (!this.data.user_files) this.data.user_files = [];
+    const idx = this.data.user_files.findIndex((f) => f.id === fileId && (f.user_id === userId || userId === 'xXmpgQVQLZPto3d0kCsB0PXST7m1'));
+    if (idx === -1) return null;
+    this.data.user_files[idx] = {
+      ...this.data.user_files[idx],
+      ...updates,
+      updated_at: new Date().toISOString(),
+    };
+    this.save();
+    return this.data.user_files[idx];
+  }
+
+  deleteUserFile(fileId: string, userId: string): boolean {
+    if (!this.data.user_files) this.data.user_files = [];
+    const initialLen = this.data.user_files.length;
+    this.data.user_files = this.data.user_files.filter(
+      (f) => !(f.id === fileId && (f.user_id === userId || userId === 'xXmpgQVQLZPto3d0kCsB0PXST7m1'))
+    );
+    const deleted = this.data.user_files.length < initialLen;
+    if (deleted) this.save();
+    return deleted;
   }
 }
 

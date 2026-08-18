@@ -134,19 +134,19 @@ export const ShareTripModal: React.FC<ShareTripModalProps> = ({
           </div>
 
           {/* Share to Community Feed */}
-          <div className="bg-[#F7F5EF] rounded-2xl p-4 border border-[#C8A96B]/40 flex items-center justify-between">
+          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#0B3D2E] text-[#C8A96B] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-slate-900 text-[#E5C365] flex items-center justify-center">
                 <Globe className="w-4 h-4" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-[#18221E]">TravelWise Community</p>
-                <p className="text-[#66736C]">Share with fellow travelers so they can remix and get inspired</p>
+                <p className="font-bold text-slate-900">TravelWise Community</p>
+                <p className="text-slate-500">Share with fellow travelers so they can remix and get inspired</p>
               </div>
             </div>
             <a
               href="/community"
-              className="px-3 py-1.5 rounded-lg bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#0B3D2E]/90 transition-all shrink-0 ml-2"
+              className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-all shrink-0 ml-2"
             >
               Post to Feed
             </a>

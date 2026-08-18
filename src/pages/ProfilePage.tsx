@@ -109,7 +109,7 @@ export const ProfilePage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-slate-200">
         <div className="flex items-center gap-5">
           <div className="relative group">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-orange-600 to-amber-500 text-white flex items-center justify-center text-3xl font-bold shadow-md shadow-orange-500/20 overflow-hidden border-2 border-white">
+            <div className="w-20 h-20 rounded-3xl bg-[#0f172a] text-[#f8fafc] flex items-center justify-center text-3xl font-bold shadow-md overflow-hidden border-2 border-[#C59B27]/40">
               {profileImage ? (
                 <img
                   src={profileImage}
@@ -124,10 +124,10 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-2 -right-2 p-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white shadow-md transition-all active:scale-95"
+              className="absolute -bottom-2 -right-2 p-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] shadow-md transition-all active:scale-95 border border-[#C59B27]/40"
               title="Change Profile Photo"
             >
-              <Camera className="w-3.5 h-3.5" />
+              <Camera className="w-3.5 h-3.5 text-[#C59B27]" />
             </button>
             <input
               ref={fileInputRef}
@@ -147,7 +147,7 @@ export const ProfilePage: React.FC = () => {
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
                 {user?.name || 'Traveler Profile'}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#0B3D2E]/10 text-[#0B3D2E] text-xs font-semibold uppercase">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#0f172a]/10 text-[#0f172a] text-xs font-semibold uppercase">
                 Traveler
               </span>
             </div>
@@ -163,18 +163,18 @@ export const ProfilePage: React.FC = () => {
           onClick={() => fileInputRef.current?.click()}
           className={`p-3 sm:px-5 sm:py-3.5 rounded-2xl border-2 border-dashed transition-all cursor-pointer flex items-center gap-3 ${
             isDragging
-              ? 'border-orange-500 bg-orange-50/80 text-orange-700'
-              : 'border-slate-300 hover:border-orange-400 bg-white/70 text-slate-600'
+              ? 'border-[#C59B27] bg-[#C59B27]/10 text-[#0f172a]'
+              : 'border-[#e2e8f0] hover:border-[#C59B27] bg-[#FAFAF8] text-[#64748b]'
           }`}
         >
-          <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-            <Upload className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-xl bg-[#0f172a]/10 text-[#0f172a] flex items-center justify-center shrink-0">
+            <Upload className="w-4 h-4 text-[#C59B27]" />
           </div>
           <div className="text-left">
-            <p className="text-xs font-bold text-slate-800">
+            <p className="text-xs font-bold text-[#0f172a]">
               {isUploading ? 'Uploading photo...' : 'Drag & drop avatar photo'}
             </p>
-            <p className="text-[10px] text-slate-400">or click to browse from device (max 5MB)</p>
+            <p className="text-[10px] text-[#64748b]">or click to browse from device (max 5MB)</p>
           </div>
         </div>
       </div>
@@ -187,21 +187,21 @@ export const ProfilePage: React.FC = () => {
       )}
 
       {/* Cloud Document Vault Banner */}
-      <div className="p-5 rounded-3xl bg-[#FAF9F5] border border-[#E3E7E2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl bg-[#FAFAF8] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E]/10 text-[#0B3D2E] flex items-center justify-center shrink-0">
-            <FolderLock className="w-6 h-6 text-[#C8A96B]" />
+          <div className="w-12 h-12 rounded-2xl bg-[#0f172a]/10 text-[#0f172a] flex items-center justify-center shrink-0">
+            <FolderLock className="w-6 h-6 text-[#C59B27]" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#18221E]">Your Personal Document Vault</h3>
-            <p className="text-xs text-[#66736C] mt-0.5">
+            <h3 className="text-sm font-bold text-[#0f172a]">Your Personal Document Vault</h3>
+            <p className="text-xs text-[#64748b] mt-0.5">
               Securely store and manage your flight tickets, booking confirmations, visa copies, and travel receipts.
             </p>
           </div>
         </div>
         <Link
           to="/files"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#176B50] text-[#F7F5EF] text-xs font-semibold shrink-0 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] text-xs font-semibold shrink-0 transition-colors self-start sm:self-auto"
         >
           <span>Open Vault</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -209,13 +209,13 @@ export const ProfilePage: React.FC = () => {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-sm space-y-8">
+      <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-[#e2e8f0] p-6 sm:p-10 shadow-xs space-y-8">
         <div>
-          <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-display">
-            <Sparkles className="w-5 h-5 text-orange-600" />
+          <h3 className="text-lg font-bold text-[#0f172a] flex items-center gap-2 font-display">
+            <Sparkles className="w-5 h-5 text-[#C59B27]" />
             AI Itinerary Personalization
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#64748b] mt-0.5">
             Configure your default travel habits so AI generates schedules tailored to your comfort and taste.
           </p>
         </div>
@@ -223,30 +223,29 @@ export const ProfilePage: React.FC = () => {
         {/* Currency and Dietary */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Default Currency
             </label>
             <select
               value={preferredCurrency}
               onChange={(e) => setPreferredCurrency(e.target.value)}
-              className="w-full p-3 rounded-2xl border border-slate-200 focus:border-orange-500 font-semibold text-xs text-slate-800 outline-none bg-white"
+              className="w-full p-3 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] font-semibold text-xs text-[#0f172a] outline-none bg-[#FAFAF8]"
             >
-              <option value="INR">INR (₹) - Indian Rupee</option>
-              <option value="USD">USD ($) - US Dollar</option>
-              <option value="EUR">EUR (€) - Euro</option>
-              <option value="GBP">GBP (£) - British Pound</option>
-              <option value="JPY">JPY (¥) - Japanese Yen</option>
+              <option value="INR">INR (₹) - Indian Rupee (Default)</option>
+              <option value="USD">USD ($) - US Dollar (International Visitors)</option>
+              <option value="EUR">EUR (€) - Euro (International Visitors)</option>
+              <option value="GBP">GBP (£) - British Pound (International Visitors)</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Dietary Preference
             </label>
             <select
               value={dietary}
               onChange={(e) => setDietary(e.target.value)}
-              className="w-full p-3 rounded-2xl border border-slate-200 focus:border-orange-500 font-semibold text-xs text-slate-800 outline-none bg-white"
+              className="w-full p-3 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] font-semibold text-xs text-[#0f172a] outline-none bg-[#FAFAF8]"
             >
               <option value="None">All Cuisines (No restrictions)</option>
               <option value="Vegetarian">Pure Vegetarian</option>
@@ -261,13 +260,13 @@ export const ProfilePage: React.FC = () => {
         {/* Pace & Accommodation */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Travel Pace
             </label>
             <select
               value={pace}
               onChange={(e) => setPace(e.target.value)}
-              className="w-full p-3 rounded-2xl border border-slate-200 focus:border-orange-500 font-semibold text-xs text-slate-800 outline-none bg-white"
+              className="w-full p-3 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] font-semibold text-xs text-[#0f172a] outline-none bg-[#FAFAF8]"
             >
               <option value="Relaxed">Relaxed (1-2 stops/day)</option>
               <option value="Balanced">Balanced (3-4 stops/day)</option>
@@ -276,13 +275,13 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Accommodation Style
             </label>
             <select
               value={accommodation}
               onChange={(e) => setAccommodation(e.target.value)}
-              className="w-full p-3 rounded-2xl border border-slate-200 focus:border-orange-500 font-semibold text-xs text-slate-800 outline-none bg-white"
+              className="w-full p-3 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] font-semibold text-xs text-[#0f172a] outline-none bg-[#FAFAF8]"
             >
               <option value="Budget Hostel">Budget Hostel</option>
               <option value="Mid-range Hotel">Mid-range Hotel</option>
@@ -292,13 +291,13 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a] mb-2">
               Transit Mode
             </label>
             <select
               value={transportation}
               onChange={(e) => setTransportation(e.target.value)}
-              className="w-full p-3 rounded-2xl border border-slate-200 focus:border-orange-500 font-semibold text-xs text-slate-800 outline-none bg-white"
+              className="w-full p-3 rounded-2xl border border-[#e2e8f0] focus:border-[#0f172a] font-semibold text-xs text-[#0f172a] outline-none bg-[#FAFAF8]"
             >
               <option value="Public Transit (Metro/Bus)">Public Transit (Metro/Bus)</option>
               <option value="Cab / Ride-share">Cab / Ride-share</option>
@@ -310,7 +309,7 @@ export const ProfilePage: React.FC = () => {
 
         {/* Favorite Travel Styles */}
         <div className="space-y-3">
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#0f172a]">
             Favorite Travel Interests
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -323,13 +322,13 @@ export const ProfilePage: React.FC = () => {
                   onClick={() => toggleStyle(style)}
                   className={`p-3 rounded-2xl border text-xs font-bold text-left transition-all ${
                     isSelected
-                      ? 'border-orange-600 bg-orange-50 text-orange-700 shadow-xs'
-                      : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:border-slate-300'
+                      ? 'border-[#0f172a] bg-[#0f172a] text-[#f8fafc] shadow-xs'
+                      : 'border-[#e2e8f0] bg-[#FAFAF8] text-[#64748b] hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span>{style}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-orange-600" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#C59B27]" />}
                   </div>
                 </button>
               );
@@ -338,12 +337,12 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {/* Save button */}
-        <div className="pt-4 border-t border-slate-100 flex justify-end">
+        <div className="pt-4 border-t border-[#e2e8f0] flex justify-end">
           <button
             type="submit"
-            className="px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md shadow-orange-600/20 flex items-center gap-2 active:scale-95 transition-all"
+            className="px-6 py-3 rounded-2xl bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] font-bold text-xs shadow-md border border-[#C59B27]/30 flex items-center gap-2 active:scale-95 transition-all"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4 text-[#C59B27]" />
             <span>Save Preferences</span>
           </button>
         </div>

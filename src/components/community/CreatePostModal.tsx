@@ -240,26 +240,26 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#E3E7E2] overflow-hidden my-8"
+          className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E3E7E2] bg-[#F7F5EF]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#FAFAF8]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#0B3D2E] text-[#C8A96B] flex items-center justify-center shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-slate-900 text-[#E5C365] flex items-center justify-center shadow-sm">
                 <Compass className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-serif font-bold text-[#18221E]">
+                <h3 className="text-lg font-serif font-bold text-slate-900">
                   Create Community Post
                 </h3>
-                <p className="text-xs text-[#66736C]">
+                <p className="text-xs text-slate-500">
                   Share your real journey, insights, tips, or itineraries with travelers
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 text-[#66736C] hover:text-[#18221E] hover:bg-black/5 rounded-full transition-colors"
+              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -276,7 +276,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Post Type Selector */}
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-2 uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-slate-900 mb-2 uppercase tracking-wider">
                 What are you sharing?
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -289,11 +289,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       onClick={() => setPostType(type)}
                       className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-medium transition-all ${
                         isSelected
-                          ? 'border-[#0B3D2E] bg-[#0B3D2E] text-white shadow-sm'
-                          : 'border-[#E3E7E2] bg-white text-[#18221E] hover:border-[#C8A96B]'
+                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
                       }`}
                     >
-                      <Icon className={`w-4 h-4 ${isSelected ? 'text-[#C8A96B]' : 'text-[#66736C]'}`} />
+                      <Icon className={`w-4 h-4 ${isSelected ? 'text-[#E5C365]' : 'text-slate-400'}`} />
                       <span>{label}</span>
                     </button>
                   );
@@ -303,10 +303,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Attach Real Trip (if user has trips) */}
             {trips && trips.length > 0 && (
-              <div className="p-3.5 bg-[#F7F5EF] rounded-xl border border-[#E3E7E2] space-y-2">
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#0B3D2E] flex items-center gap-1.5">
-                    <Luggage className="w-4 h-4 text-[#C8A96B]" />
+                  <label className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+                    <Luggage className="w-4 h-4 text-[#C59B27]" />
                     Attach One of Your Trips (Optional)
                   </label>
                   {selectedTripId && (
@@ -322,7 +322,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 <select
                   value={selectedTripId}
                   onChange={(e) => handleTripSelect(e.target.value)}
-                  className="w-full text-xs bg-white border border-[#E3E7E2] rounded-lg px-3 py-2 text-[#18221E] focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
                 >
                   <option value="">-- No trip attached (General post) --</option>
                   {trips.map((t) => (
@@ -332,8 +332,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   ))}
                 </select>
                 {selectedTripId && (
-                  <p className="text-[11px] text-[#66736C]">
-                    ✨ Travelers in the community can preview your trip overview and use the <span className="font-semibold text-[#0B3D2E]">🌟 Remix This Trip</span> feature to plan their own copy!
+                  <p className="text-[11px] text-slate-500">
+                    ✨ Travelers in the community can preview your trip overview and use the <span className="font-semibold text-slate-900">🌟 Remix This Trip</span> feature to plan their own copy!
                   </p>
                 )}
               </div>
@@ -341,7 +341,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Post Title */}
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1.5">
+              <label className="block text-xs font-semibold text-slate-900 mb-1.5">
                 Post Title <span className="text-rose-600">*</span>
               </label>
               <input
@@ -349,29 +349,29 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. 5 Underrated Cafes in Anjuna You Can't Miss"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-sm text-[#18221E] placeholder:text-[#66736C]/60 focus:outline-none focus:border-[#0B3D2E] focus:ring-1 focus:ring-[#0B3D2E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
                 required
               />
             </div>
 
             {/* Destination */}
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1.5 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#C8A96B]" />
+              <label className="block text-xs font-semibold text-slate-900 mb-1.5 flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[#C59B27]" />
                 Destination / Location
               </label>
               <input
                 type="text"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                placeholder="e.g. Goa, India or Kyoto, Japan"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-sm text-[#18221E] placeholder:text-[#66736C]/60 focus:outline-none focus:border-[#0B3D2E] focus:ring-1 focus:ring-[#0B3D2E]"
+                placeholder="e.g. Goa, Sikkim, Manali, Kerala, Jaipur..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
               />
             </div>
 
             {/* Post Content */}
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1.5">
+              <label className="block text-xs font-semibold text-slate-900 mb-1.5">
                 Content & Story <span className="text-rose-600">*</span>
               </label>
               <textarea
@@ -379,15 +379,15 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Share your travel experiences, hidden spots, budgets, best times to visit, warnings, or recommendation details..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E7E2] text-sm text-[#18221E] placeholder:text-[#66736C]/60 focus:outline-none focus:border-[#0B3D2E] focus:ring-1 focus:ring-[#0B3D2E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
                 required
               />
             </div>
 
             {/* Photos & Images */}
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1.5 flex items-center gap-1">
-                <ImageIcon className="w-3.5 h-3.5 text-[#C8A96B]" />
+              <label className="block text-xs font-semibold text-slate-900 mb-1.5 flex items-center gap-1">
+                <ImageIcon className="w-3.5 h-3.5 text-[#C59B27]" />
                 Add Photos (Image URLs)
               </label>
               <div className="flex gap-2">
@@ -396,7 +396,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   value={imageUrlInput}
                   onChange={(e) => setImageUrlInput(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#E3E7E2] text-xs text-[#18221E] focus:outline-none focus:border-[#0B3D2E]"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-slate-900"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -407,7 +407,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddImage}
-                  className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E3E7E2] text-xs font-semibold text-[#0B3D2E] hover:bg-[#E3E7E2] transition-colors"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 hover:bg-slate-100 transition-colors"
                 >
                   Add Image
                 </button>
@@ -417,7 +417,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               {images.length > 0 && (
                 <div className="grid grid-cols-3 gap-2 mt-2.5">
                   {images.map((imgUrl, idx) => (
-                    <div key={idx} className="relative group rounded-lg overflow-hidden border border-[#E3E7E2] h-20 bg-black/5">
+                    <div key={idx} className="relative group rounded-lg overflow-hidden border border-slate-200 h-20 bg-black/5">
                       <img src={imgUrl} alt="Post attachment" className="w-full h-full object-cover" />
                       <button
                         type="button"
@@ -434,8 +434,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Tags */}
             <div>
-              <label className="block text-xs font-semibold text-[#18221E] mb-1.5 flex items-center gap-1">
-                <Tag className="w-3.5 h-3.5 text-[#C8A96B]" />
+              <label className="block text-xs font-semibold text-slate-900 mb-1.5 flex items-center gap-1">
+                <Tag className="w-3.5 h-3.5 text-[#C59B27]" />
                 Tags & Categories
               </label>
               <div className="flex flex-wrap gap-1.5 mb-2">
@@ -448,8 +448,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       onClick={() => toggleTag(tag)}
                       className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
                         isSelected
-                          ? 'bg-[#0B3D2E] text-white'
-                          : 'bg-[#F7F5EF] text-[#66736C] hover:bg-[#E3E7E2] hover:text-[#18221E]'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                       }`}
                     >
                       #{tag}
@@ -463,7 +463,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   value={customTagInput}
                   onChange={(e) => setCustomTagInput(e.target.value)}
                   placeholder="Add custom tag (e.g. ScubaDiving)"
-                  className="flex-1 px-3 py-1.5 rounded-lg border border-[#E3E7E2] text-xs text-[#18221E] focus:outline-none focus:border-[#0B3D2E]"
+                  className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-slate-900"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -474,7 +474,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddCustomTag}
-                  className="px-3 py-1.5 rounded-lg bg-[#F7F5EF] text-xs font-semibold text-[#0B3D2E] border border-[#E3E7E2] hover:bg-[#E3E7E2]"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-900 border border-slate-200 hover:bg-slate-200"
                 >
                   + Add Tag
                 </button>
@@ -482,21 +482,21 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </div>
 
             {/* Privacy Setting */}
-            <div className="p-3.5 rounded-xl border border-[#E3E7E2] bg-[#F7F5EF] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-[#18221E] block">Post Visibility</span>
-                <span className="text-[11px] text-[#66736C]">
+                <span className="text-xs font-semibold text-slate-900 block">Post Visibility</span>
+                <span className="text-[11px] text-slate-500">
                   {visibility === 'public'
                     ? '🌍 Public: Everyone in the TravelWise community can see, like, comment, and remix.'
                     : '🔒 Private: Only you can view this post in your personal saved posts tab.'}
                 </span>
               </div>
-              <div className="flex bg-white rounded-lg p-0.5 border border-[#E3E7E2]">
+              <div className="flex bg-white rounded-lg p-0.5 border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setVisibility('public')}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
-                    visibility === 'public' ? 'bg-[#0B3D2E] text-white' : 'text-[#66736C] hover:text-[#18221E]'
+                    visibility === 'public' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" />
@@ -506,7 +506,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   type="button"
                   onClick={() => setVisibility('private')}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
-                    visibility === 'private' ? 'bg-[#0B3D2E] text-white' : 'text-[#66736C] hover:text-[#18221E]'
+                    visibility === 'private' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Lock className="w-3.5 h-3.5" />
@@ -516,28 +516,28 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E3E7E2]">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#66736C] hover:bg-[#F7F5EF] transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold shadow-md hover:bg-[#0B3D2E]/90 active:scale-95 transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-md hover:bg-slate-800 active:scale-95 transition-all disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#C8A96B]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#E5C365]" />
                     <span>Publishing...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-[#C8A96B]" />
+                    <Sparkles className="w-4 h-4 text-[#E5C365]" />
                     <span>Publish Post</span>
                   </>
                 )}

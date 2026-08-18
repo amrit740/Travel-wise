@@ -4,14 +4,14 @@ import { apiAuth, getStoredToken, setStoredToken, removeStoredToken } from '../s
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   onAuthStateChanged,
   updateProfile as firebaseUpdateProfile,
   User as FirebaseUser,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { auth, db } from '../lib/firebase';
-import { checkIsAdmin, ADMIN_EMAILS } from '../lib/adminService';
+import { auth, googleProvider } from '../lib/firebase';
+import { checkIsAdmin, PRIMARY_ADMIN_UID } from '../lib/adminService';
 
 interface AuthContextType {
   user: User | null;
@@ -21,6 +21,7 @@ interface AuthContextType {
   login: (email: string, pass: string) => Promise<void>;
   register: (name: string, email: string, pass: string) => Promise<void>;
   signup: (name: string, email: string, pass: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   demoLogin: (role?: 'user' | 'admin') => Promise<void>;
   logout: () => void;
   updateProfile: (data: { name?: string; profile_image?: string }) => Promise<void>;
@@ -42,34 +43,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
       if (fbUser) {
         try {
-          // Read user profile from Firestore if present
-          const userDocRef = doc(db, 'users', fbUser.uid);
-          const userSnap = await getDoc(userDocRef);
-
-          const isAdminUser = checkIsAdmin({ id: fbUser.uid, email: fbUser.email || undefined });
-          let userData: User;
-          if (userSnap.exists()) {
-            const data = userSnap.data();
-            userData = {
-              id: fbUser.uid,
-              name: data.name || fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Admin' : 'Traveler'),
-              email: fbUser.email || '',
-              profile_image: data.profile_image || fbUser.photoURL || undefined,
-              role: isAdminUser ? 'admin' : (data.role === 'admin' ? 'admin' : 'user'),
-              created_at: data.created_at || new Date().toISOString(),
-            };
-          } else {
-            userData = {
-              id: fbUser.uid,
-              name: fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Admin' : 'Traveler'),
-              email: fbUser.email || '',
-              profile_image: fbUser.photoURL || undefined,
-              role: isAdminUser ? 'admin' : 'user',
-              created_at: new Date().toISOString(),
-            };
-            // Save initial user profile to Firestore
-            await setDoc(userDocRef, userData, { merge: true }).catch(() => {});
-          }
+          const isAdminUser = checkIsAdmin(fbUser.uid);
+          const userData: User = {
+            id: fbUser.uid,
+            name: fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Administrator' : 'Traveler'),
+            email: fbUser.email || '',
+            profile_image: fbUser.photoURL || undefined,
+            role: isAdminUser ? 'admin' : 'user',
+            created_at: new Date().toISOString(),
+          };
 
           const defaultPrefs: UserPreferences = {
             id: `pref-${fbUser.uid}`,
@@ -86,16 +68,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (isMounted) {
             setUser(userData);
             setPreferences(defaultPrefs);
-            setStoredToken(await fbUser.getIdToken());
-            // Sync to backend DB
+            try {
+              const token = await fbUser.getIdToken();
+              setStoredToken(token);
+            } catch {
+              // Ignore token errors
+            }
+            // Sync to backend DB for trips and session management
             apiAuth.syncUser(userData).catch(() => {});
           }
         } catch (e) {
-          console.warn('Error reading Firestore user profile, using Firebase user details:', e);
-          const isAdminUser = checkIsAdmin({ id: fbUser.uid, email: fbUser.email || '' });
+          console.warn('Firebase user state processing:', e);
+          const isAdminUser = checkIsAdmin(fbUser.uid);
           const fallbackUserData: User = {
             id: fbUser.uid,
-            name: fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Admin' : 'Traveler'),
+            name: fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Administrator' : 'Traveler'),
             email: fbUser.email || '',
             role: isAdminUser ? 'admin' : 'user',
             created_at: new Date().toISOString(),
@@ -147,35 +134,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const token = await fbUser.getIdToken();
       setStoredToken(token);
 
-      // 2. Fetch or initialize profile
-      const isAdminUser = checkIsAdmin({ id: fbUser.uid, email: fbUser.email || email });
-      const userDocRef = doc(db, 'users', fbUser.uid);
-      const userSnap = await getDoc(userDocRef);
-      const uData: User = userSnap.exists()
-        ? {
-            ...(userSnap.data() as User),
-            role: isAdminUser ? 'admin' : ((userSnap.data() as User).role === 'admin' ? 'admin' : 'user'),
-          }
-        : {
-            id: fbUser.uid,
-            name: fbUser.displayName || email.split('@')[0] || (isAdminUser ? 'TravelWise Admin' : 'Traveler'),
-            email: fbUser.email || email,
-            role: isAdminUser ? 'admin' : 'user',
-            created_at: new Date().toISOString(),
-          };
-
-      // Ensure Firestore document reflects admin role if user is admin
-      if (isAdminUser && uData.role !== 'admin') {
-        uData.role = 'admin';
-        await setDoc(userDocRef, { role: 'admin' }, { merge: true }).catch(() => {});
-      }
+      const isAdminUser = checkIsAdmin(fbUser.uid);
+      const uData: User = {
+        id: fbUser.uid,
+        name: fbUser.displayName || email.split('@')[0] || (isAdminUser ? 'TravelWise Administrator' : 'Traveler'),
+        email: fbUser.email || email,
+        profile_image: fbUser.photoURL || undefined,
+        role: isAdminUser ? 'admin' : 'user',
+        created_at: new Date().toISOString(),
+      };
 
       // Sync to backend DB
       apiAuth.syncUser(uData).catch(() => {});
-
       setUser(uData);
     } catch (err: any) {
-      console.warn('Firebase login attempt failed or offline, falling back to local api:', err);
+      console.warn('Firebase login attempt fallback to local api:', err);
       try {
         const res = await apiAuth.login({ email, password: pass });
         setStoredToken(res.token);
@@ -227,14 +200,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         preferred_destinations: ['Goa', 'Jaipur', 'Kerala', 'Manali'],
       };
 
-      // Save user to Firestore
-      try {
-        await setDoc(doc(db, 'users', fbUser.uid), newUser, { merge: true });
-      } catch (dbErr) {
-        console.warn('Could not save user document to Firestore:', dbErr);
-      }
-
-      // Sync to backend DB so admin and analytics have the registered user
+      // Sync to backend DB so data persistence works
       try {
         await apiAuth.syncUser(newUser);
       } catch (syncErr) {
@@ -261,27 +227,80 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const demoLogin = async (role: 'user' | 'admin' = 'user') => {
+  const signInWithGoogle = async () => {
     setIsLoading(true);
     try {
-      const demoEmail = role === 'admin' ? 'admin@travelwise.ai' : 'demo@travelwise.ai';
+      const result = await signInWithPopup(auth, googleProvider);
+      const fbUser = result.user;
+      const token = await fbUser.getIdToken();
+      setStoredToken(token);
+
+      const isAdminUser = checkIsAdmin(fbUser.uid);
+      const uData: User = {
+        id: fbUser.uid,
+        name: fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Administrator' : 'Traveler'),
+        email: fbUser.email || '',
+        profile_image: fbUser.photoURL || undefined,
+        role: isAdminUser ? 'admin' : 'user',
+        created_at: new Date().toISOString(),
+      };
+
+      const defaultPreferences: UserPreferences = {
+        id: `pref-${fbUser.uid}`,
+        user_id: fbUser.uid,
+        travel_style: ['Adventure', 'Cultural'],
+        preferred_activities: ['Historical Sites', 'Photography'],
+        food_preferences: ['Local Cuisine'],
+        accommodation_preference: 'Hotel',
+        transportation_preference: 'Mixed',
+        preferred_budget: 50000,
+        preferred_destinations: ['Goa', 'Jaipur', 'Kerala', 'Manali'],
+      };
+
+      setUser(uData);
+      setPreferences(defaultPreferences);
+      apiAuth.syncUser(uData).catch(() => {});
+    } catch (err: any) {
+      console.error('Google Sign-in error:', err);
+      const code = err.code || '';
+      const msg = err.message || '';
+      if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
+        throw new Error('Sign-in popup was closed.');
+      }
+      if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        const currentDomain = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        throw new Error(
+          `Domain not authorized in Firebase: "${currentDomain}". To enable Google Sign-In, add this domain to Firebase Console > Authentication > Settings > Authorized domains.`
+        );
+      }
+      throw new Error(err.message || 'Failed to sign in with Google.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const demoLogin = async (_role: 'user' | 'admin' = 'user') => {
+    setIsLoading(true);
+    try {
+      // Demo login always signs in as standard demo traveler
+      const demoEmail = 'anjalireal24@gmail.com';
       const demoPass = 'demo12345';
       try {
         await signInWithEmailAndPassword(auth, demoEmail, demoPass);
       } catch {
         // Fallback demo API
-        const res = await apiAuth.demoLogin(role);
+        const res = await apiAuth.demoLogin('user');
         setStoredToken(res.token);
-        setUser(res.user);
+        setUser({ ...res.user, role: 'user' });
         setPreferences(res.preferences);
       }
     } catch {
       const fallbackUser: User = {
-        id: `demo-${role}-${Date.now()}`,
-        name: role === 'admin' ? 'TravelWise Admin' : 'Aarav Sharma',
-        email: role === 'admin' ? 'admin@travelwise.ai' : 'aarav.sharma@example.com',
+        id: `demo-user-${Date.now()}`,
+        name: 'Anjali Sharma',
+        email: 'anjalireal24@gmail.com',
         profile_image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-        role,
+        role: 'user',
         created_at: new Date().toISOString(),
       };
       setUser(fallbackUser);
@@ -309,12 +328,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           displayName: data.name || auth.currentUser.displayName,
           photoURL: data.profile_image || auth.currentUser.photoURL,
         }).catch(() => {});
-
-        try {
-          await setDoc(doc(db, 'users', auth.currentUser.uid), updated, { merge: true });
-        } catch (e) {
-          console.warn('Could not sync updated profile to Firestore:', e);
-        }
       }
     }
   };
@@ -323,23 +336,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (preferences) {
       const updated = { ...preferences, ...data };
       setPreferences(updated);
-      try {
-        if (auth.currentUser) {
-          await setDoc(doc(db, 'user_preferences', auth.currentUser.uid), updated, { merge: true });
-        }
-      } catch (e) {
-        console.warn('Could not sync preferences to Firestore:', e);
-      }
     }
   };
 
   const refreshUserData = async () => {
     if (auth.currentUser) {
-      const userDocRef = doc(db, 'users', auth.currentUser.uid);
-      const userSnap = await getDoc(userDocRef);
-      if (userSnap.exists()) {
-        setUser(userSnap.data() as User);
-      }
+      const fbUser = auth.currentUser;
+      const isAdminUser = checkIsAdmin(fbUser.uid);
+      setUser({
+        id: fbUser.uid,
+        name: fbUser.displayName || fbUser.email?.split('@')[0] || (isAdminUser ? 'TravelWise Administrator' : 'Traveler'),
+        email: fbUser.email || '',
+        profile_image: fbUser.photoURL || undefined,
+        role: isAdminUser ? 'admin' : 'user',
+        created_at: new Date().toISOString(),
+      });
     }
   };
 
@@ -353,6 +364,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         register,
         signup: register,
+        signInWithGoogle,
         demoLogin,
         logout,
         updateProfile,
@@ -372,3 +384,4 @@ export const useAuth = () => {
   }
   return context;
 };
+

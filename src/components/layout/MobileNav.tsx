@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { checkIsAdmin } from '../../lib/adminService';
 import { TravelWiseLogo } from '../common/TravelWiseLogo';
-import { Home, Compass, Luggage, User, Shield } from 'lucide-react';
+import { Home, Compass, Luggage, Users, Sparkles, User, Shield } from 'lucide-react';
 
 export const MobileNav: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
@@ -16,84 +16,71 @@ export const MobileNav: React.FC = () => {
   };
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F7F5EF]/95 backdrop-blur-lg border-t border-[#E3E7E2] px-3 py-2 shadow-lg no-print">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/80 px-2 py-1.5 shadow-lg no-print">
       <div className="flex items-center justify-around">
         <Link
           to="/"
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-medium ${
-            isActive('/') ? 'text-[#0B3D2E] font-semibold' : 'text-[#66736C] hover:text-[#18221E]'
+          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-medium transition-colors ${
+            isActive('/') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          <Home className="w-5 h-5" />
-          <span>Discover</span>
+          <Home className="w-4 h-4" />
+          <span>Home</span>
         </Link>
 
         <Link
           to="/explore"
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-medium ${
-            isActive('/explore') ? 'text-[#0B3D2E] font-semibold' : 'text-[#66736C] hover:text-[#18221E]'
+          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-medium transition-colors ${
+            isActive('/explore') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          <Compass className="w-5 h-5" />
+          <Compass className="w-4 h-4" />
           <span>Explore</span>
         </Link>
 
         <Link
           to="/create-trip"
-          className="flex flex-col items-center -mt-5"
+          className="flex flex-col items-center -mt-4 group"
+          aria-label="Plan a new trip"
         >
-          <div className="w-12 h-12 rounded-full bg-white text-[#0B3D2E] flex items-center justify-center border-2 border-[#C8A96B] shadow-md active:scale-95 transition-transform p-1.5">
-            <TravelWiseLogo variant="emblem" size="xs" className="w-7 h-7" />
+          <div className="w-11 h-11 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-md active:scale-95 transition-transform border-2 border-white">
+            <Sparkles className="w-5 h-5 text-[#E5C365]" />
           </div>
-          <span className="text-[10px] font-semibold text-[#0B3D2E] mt-0.5">Plan</span>
+          <span className="text-[10px] font-semibold text-slate-900 mt-0.5">Plan</span>
+        </Link>
+
+        <Link
+          to="/community"
+          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-medium transition-colors ${
+            isActive('/community') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Community</span>
         </Link>
 
         {isAuthenticated ? (
-          <>
-            <Link
-              to="/dashboard"
-              className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-medium ${
-                isActive('/dashboard') ? 'text-[#0B3D2E] font-semibold' : 'text-[#66736C] hover:text-[#18221E]'
-              }`}
-            >
-              <Luggage className="w-5 h-5" />
-              <span>Trips</span>
-            </Link>
-
-            {isAdmin ? (
-              <Link
-                to="/admin"
-                className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-medium ${
-                  isActive('/admin') ? 'text-[#0B3D2E] font-semibold' : 'text-[#66736C] hover:text-[#18221E]'
-                }`}
-              >
-                <Shield className="w-5 h-5 text-[#C8A96B]" />
-                <span>Admin</span>
-              </Link>
-            ) : (
-              <Link
-                to="/profile"
-                className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-medium ${
-                  isActive('/profile') ? 'text-[#0B3D2E] font-semibold' : 'text-[#66736C] hover:text-[#18221E]'
-                }`}
-              >
-                <User className="w-5 h-5" />
-                <span>Profile</span>
-              </Link>
-            )}
-          </>
+          <Link
+            to="/dashboard"
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-medium transition-colors ${
+              isActive('/dashboard') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Luggage className="w-4 h-4" />
+            <span>Trips</span>
+          </Link>
         ) : (
           <Link
             to="/login"
-            className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-medium ${
-              isActive('/login') ? 'text-[#0B3D2E] font-semibold' : 'text-[#66736C] hover:text-[#18221E]'
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-medium transition-colors ${
+              isActive('/login') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <User className="w-5 h-5" />
-            <span>Login</span>
+            <User className="w-4 h-4" />
+            <span>Sign In</span>
           </Link>
         )}
       </div>
-    </div>
+    </nav>
   );
 };

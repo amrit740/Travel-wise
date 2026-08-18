@@ -696,19 +696,40 @@ function generateFallbackTrip(input: CreateTripInput, duration: number): AITripG
 function getCoordinatesForDestination(dest: string): { lat: number; lng: number } {
   const d = dest.toLowerCase();
   if (d.includes('goa')) return { lat: 15.2993, lng: 74.124 };
+  if (d.includes('agra') || d.includes('taj mahal')) return { lat: 27.1751, lng: 78.0421 };
+  if (d.includes('manali') || d.includes('solang')) return { lat: 32.2432, lng: 77.1892 };
+  if (d.includes('shimla')) return { lat: 31.1048, lng: 77.1734 };
   if (d.includes('kolkata')) return { lat: 22.5726, lng: 88.3639 };
   if (d.includes('darjeeling')) return { lat: 27.041, lng: 88.2663 };
   if (d.includes('jaipur')) return { lat: 26.9124, lng: 75.7873 };
+  if (d.includes('udaipur')) return { lat: 24.5854, lng: 73.7125 };
+  if (d.includes('jodhpur')) return { lat: 26.2389, lng: 73.0243 };
+  if (d.includes('jaisalmer')) return { lat: 26.9157, lng: 70.9083 };
   if (d.includes('delhi')) return { lat: 28.6139, lng: 77.209 };
-  if (d.includes('mumbai')) return { lat: 19.076, lng: 72.8777 };
+  if (d.includes('mumbai')) return { lat: 18.922, lng: 72.8347 };
+  if (d.includes('pune')) return { lat: 18.5204, lng: 73.8567 };
   if (d.includes('bengaluru') || d.includes('bangalore')) return { lat: 12.9716, lng: 77.5946 };
-  if (d.includes('varanasi')) return { lat: 25.3176, lng: 82.9739 };
-  if (d.includes('kerala') || d.includes('kochi') || d.includes('munnar')) return { lat: 9.9312, lng: 76.2673 };
+  if (d.includes('mysore') || d.includes('mysuru')) return { lat: 12.2958, lng: 76.6394 };
+  if (d.includes('hampi')) return { lat: 15.335, lng: 76.46 };
+  if (d.includes('varanasi') || d.includes('kashi')) return { lat: 25.3176, lng: 82.9739 };
+  if (d.includes('ayodhya')) return { lat: 26.7922, lng: 82.1998 };
+  if (d.includes('lucknow')) return { lat: 26.8467, lng: 80.9462 };
+  if (d.includes('rishikesh')) return { lat: 30.0869, lng: 78.2676 };
+  if (d.includes('haridwar')) return { lat: 29.9457, lng: 78.1642 };
+  if (d.includes('amritsar')) return { lat: 31.62, lng: 74.8765 };
+  if (d.includes('srinagar') || d.includes('kashmir')) return { lat: 34.0837, lng: 74.7973 };
+  if (d.includes('gulmarg')) return { lat: 34.0484, lng: 74.3805 };
+  if (d.includes('ladakh') || d.includes('leh')) return { lat: 34.1526, lng: 77.5771 };
+  if (d.includes('kerala') || d.includes('kochi') || d.includes('munnar') || d.includes('alleppey')) return { lat: 9.9312, lng: 76.2673 };
+  if (d.includes('varkala')) return { lat: 8.7379, lng: 76.7163 };
+  if (d.includes('chennai')) return { lat: 13.0827, lng: 80.2707 };
+  if (d.includes('madurai')) return { lat: 9.9252, lng: 78.1198 };
+  if (d.includes('hyderabad')) return { lat: 17.385, lng: 78.4867 };
   if (d.includes('sikkim') || d.includes('gangtok')) return { lat: 27.3389, lng: 88.6065 };
-  if (d.includes('paris')) return { lat: 48.8566, lng: 2.3522 };
-  if (d.includes('tokyo')) return { lat: 35.6762, lng: 139.6503 };
-  if (d.includes('london')) return { lat: 51.5074, lng: -0.1278 };
-  if (d.includes('new york') || d.includes('nyc')) return { lat: 40.7128, lng: -74.006 };
+  if (d.includes('shillong') || d.includes('meghalaya') || d.includes('cherrapunji')) return { lat: 25.5788, lng: 91.8933 };
+  if (d.includes('kaziranga') || d.includes('assam') || d.includes('guwahati')) return { lat: 26.5775, lng: 93.1711 };
+  if (d.includes('puri') || d.includes('konark') || d.includes('odisha')) return { lat: 19.8135, lng: 85.8312 };
+  if (d.includes('andaman') || d.includes('havelock') || d.includes('port blair')) return { lat: 11.9761, lng: 92.9876 };
   return { lat: 20.5937, lng: 78.9629 };
 }
 
@@ -716,6 +737,10 @@ function getCoverImageForDestination(dest: string): string {
   const d = dest.toLowerCase();
   if (d.includes('goa'))
     return 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80';
+  if (d.includes('agra') || d.includes('taj mahal'))
+    return 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80';
+  if (d.includes('manali') || d.includes('himachal'))
+    return 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80';
   if (d.includes('kolkata'))
     return 'https://images.unsplash.com/photo-1558431382-27e303142255?auto=format&fit=crop&w=1200&q=80';
   if (d.includes('darjeeling'))
@@ -730,13 +755,11 @@ function getCoverImageForDestination(dest: string): string {
     return 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1200&q=80';
   if (d.includes('varanasi'))
     return 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=1200&q=80';
-  if (d.includes('sikkim'))
+  if (d.includes('sikkim') || d.includes('gangtok'))
     return 'https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?auto=format&fit=crop&w=1200&q=80';
-  if (d.includes('paris'))
-    return 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80';
-  if (d.includes('tokyo'))
-    return 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80';
-  if (d.includes('london'))
-    return 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80';
-  return 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80';
+  if (d.includes('ladakh') || d.includes('leh'))
+    return 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80';
+  if (d.includes('andaman'))
+    return 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80';
+  return 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80';
 }

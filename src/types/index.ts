@@ -588,8 +588,10 @@ export interface CommunityComment {
   user_name: string;
   user_image?: string;
   content: string;
+  parent_comment_id?: string;
   created_at: string;
   updated_at?: string;
+  replies?: CommunityComment[];
 }
 
 export interface CommunityLike {
@@ -604,6 +606,30 @@ export interface SavedCommunityPost {
   id: string;
   post_id: string;
   user_id: string;
+  created_at: string;
+}
+
+export interface UserFollow {
+  id: string;
+  follower_id: string;
+  following_id: string;
+  created_at: string;
+}
+
+export type CommunityNotificationType = 'like' | 'comment' | 'reply' | 'follow' | 'mention';
+
+export interface CommunityNotification {
+  id: string;
+  recipient_id: string;
+  actor_id: string;
+  actor_name: string;
+  actor_image?: string;
+  type: CommunityNotificationType;
+  post_id?: string;
+  post_title?: string;
+  comment_id?: string;
+  comment_text?: string;
+  is_read: boolean;
   created_at: string;
 }
 
@@ -628,4 +654,26 @@ export interface PublicUserProfile {
   created_at: string;
   posts_count: number;
   trips_count: number;
+  followers_count: number;
+  following_count: number;
+  is_following?: boolean;
 }
+
+export type DocumentCategory = 'ticket' | 'voucher' | 'passport' | 'photo' | 'document' | 'other';
+
+export interface UserStoredFile {
+  id: string;
+  user_id: string;
+  name: string;
+  size: string;
+  size_bytes: number;
+  type: string;
+  category: DocumentCategory;
+  data_url: string;
+  storage_path?: string;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export * from './indiaStates';

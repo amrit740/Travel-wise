@@ -7,19 +7,15 @@ import {
   deleteDoc,
   query,
   where,
+  addDoc,
 } from 'firebase/firestore';
 import { db, auth } from './firebase';
-import { User, Trip } from '../types';
+import { User, Trip, CommunityPost, CommunityComment, CommunityReport, Place } from '../types';
 import { apiAdmin } from '../services/api';
 
-export const PRIMARY_ADMIN_UID = 'XC8gCPzcvGMKBiIfRc5Q6X59VV63';
-export const ADMIN_EMAILS = [
-  'amritis2415@gmail.com',
-  'anjalireal24@gmail.com',
-  'admin@travelwise.ai',
-  'admin@aitripplanner.com',
-];
-export const ADMIN_UIDS = [PRIMARY_ADMIN_UID, 'usr-admin-001'];
+export const PRIMARY_ADMIN_UID = 'xXmpgQVQLZPto3d0kCsB0PXST7m1';
+export const ADMIN_UID = PRIMARY_ADMIN_UID;
+export const ADMIN_UIDS = [PRIMARY_ADMIN_UID];
 
 export interface AdminUserRecord {
   id: string;
@@ -45,49 +41,53 @@ export interface AdminUserFile {
   tripId?: string;
 }
 
+export interface FeedbackRecord {
+  id: string;
+  user_id?: string;
+  user_name?: string;
+  user_email?: string;
+  trip_id?: string | null;
+  destination?: string;
+  overall_rating: number;
+  route_rating?: number;
+  recommendation_rating?: number;
+  category: 'praise' | 'suggestion' | 'issue';
+  comment: string;
+  created_at: string;
+  status?: 'reviewed' | 'pending' | 'resolved';
+}
+
 /**
- * Checks whether a given UID, email, or user object has administrative privileges
+ * Authoritative check whether a given user, UID, or current session has administrative privileges
+ * (Only xXmpgQVQLZPto3d0kCsB0PXST7m1 is authorized as administrator)
  */
 export function checkIsAdmin(userOrUid?: string | null | { id?: string; email?: string; role?: string }): boolean {
   if (!userOrUid) {
     const currentFb = auth.currentUser;
-    if (currentFb) {
-      if (ADMIN_UIDS.includes(currentFb.uid)) return true;
-      if (currentFb.email && ADMIN_EMAILS.includes(currentFb.email.toLowerCase().trim())) return true;
-    }
-    return false;
-  }
-
-  if (typeof userOrUid === 'object' && userOrUid !== null) {
-    if (userOrUid.role === 'admin') return true;
-    if (userOrUid.id && ADMIN_UIDS.includes(userOrUid.id)) return true;
-    if (userOrUid.email && ADMIN_EMAILS.includes(userOrUid.email.toLowerCase().trim())) return true;
+    if (currentFb && currentFb.uid === PRIMARY_ADMIN_UID) return true;
     return false;
   }
 
   if (typeof userOrUid === 'string') {
-    if (ADMIN_UIDS.includes(userOrUid)) return true;
-    if (ADMIN_EMAILS.includes(userOrUid.toLowerCase().trim())) return true;
+    if (userOrUid === PRIMARY_ADMIN_UID) return true;
+  }
+
+  if (typeof userOrUid === 'object' && userOrUid !== null) {
+    if (userOrUid.id === PRIMARY_ADMIN_UID) return true;
   }
 
   const currentFb = auth.currentUser;
-  if (currentFb) {
-    if (ADMIN_UIDS.includes(currentFb.uid)) return true;
-    if (currentFb.email && ADMIN_EMAILS.includes(currentFb.email.toLowerCase().trim())) return true;
-  }
+  if (currentFb && currentFb.uid === PRIMARY_ADMIN_UID) return true;
 
   return false;
 }
 
-export const ADMIN_UID = PRIMARY_ADMIN_UID;
-
 /**
- * Loads all users from Firestore + Backend along with their uploaded files and metadata (Admin only)
+ * Loads all users from Firestore + Backend along with their metadata (Admin only)
  */
 export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<AdminUserRecord[]> {
   const currentUid = currentUser?.id || auth.currentUser?.uid;
-  const currentEmail = currentUser?.email || auth.currentUser?.email;
-  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(currentUid) || checkIsAdmin(currentEmail);
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(currentUid);
 
   if (!isAdm) {
     throw new Error('Unauthorized: Admin access required.');
@@ -95,7 +95,7 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
 
   const mergedUsersMap = new Map<string, AdminUserRecord>();
 
-  // 1. Try querying Firestore
+  // 1. Query Firestore for users & trips
   try {
     const usersCollection = collection(db, 'users');
     const userSnapshots = await getDocs(usersCollection);
@@ -133,7 +133,7 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
         });
       }
 
-      // B. Scan all user trips for attachments & tickets
+      // B. Scan all user trips for cover images
       userTrips.forEach((trip) => {
         if (trip.cover_image && (trip.cover_image.startsWith('data:') || trip.cover_image.startsWith('http'))) {
           files.push({
@@ -149,11 +149,11 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
         }
       });
 
-      const userRole = u.role || (checkIsAdmin({ id: uid, email: u.email }) ? 'admin' : 'user');
+      const userRole = uid === PRIMARY_ADMIN_UID ? 'admin' : 'user';
 
       mergedUsersMap.set(uid, {
         id: uid,
-        name: u.name || 'Anonymous Traveler',
+        name: u.name || 'Traveler',
         email: u.email || 'No email provided',
         role: userRole,
         status: u.status || 'active',
@@ -165,17 +165,16 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
       });
     });
   } catch (firestoreErr) {
-    console.warn('Firestore fetch encountered an issue, syncing with backend server:', firestoreErr);
+    console.warn('Firestore user fetch note:', firestoreErr);
   }
 
-  // 2. Query Backend Admin API to merge any backend/local accounts and newly registered accounts
+  // 2. Query Backend Admin API
   try {
-    const backendData = await apiAdmin.getUsersAndFiles(currentUser || { email: currentEmail, id: currentUid, role: 'admin' });
+    const backendData = await apiAdmin.getUsersAndFiles(currentUser || { id: currentUid, role: 'admin' });
     if (backendData && Array.isArray(backendData.users)) {
       backendData.users.forEach((bUser) => {
         const existing = mergedUsersMap.get(bUser.id) || Array.from(mergedUsersMap.values()).find((u) => u.email.toLowerCase() === bUser.email.toLowerCase());
         if (existing) {
-          // Merge files without duplicates
           const fileMap = new Map<string, AdminUserFile>();
           (existing.files || []).forEach((f) => fileMap.set(f.id, f));
           (bUser.files || []).forEach((f: AdminUserFile) => fileMap.set(f.id, f));
@@ -183,9 +182,10 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
           existing.files = Array.from(fileMap.values());
           existing.filesCount = existing.files.length;
           existing.tripsCount = Math.max(existing.tripsCount || 0, bUser.tripsCount || 0);
-          if (bUser.role) existing.role = bUser.role;
+          if (bUser.id === PRIMARY_ADMIN_UID) existing.role = 'admin';
           if (bUser.status) existing.status = bUser.status;
         } else {
+          bUser.role = bUser.id === PRIMARY_ADMIN_UID ? 'admin' : 'user';
           mergedUsersMap.set(bUser.id, bUser);
         }
       });
@@ -194,14 +194,14 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
     console.warn('Backend admin fetch error:', backendErr);
   }
 
-  // 3. Ensure the active Admin user appears in the registry
-  if (currentEmail) {
-    const hasAdminInList = Array.from(mergedUsersMap.values()).some((u) => u.email.toLowerCase() === currentEmail.toLowerCase());
+  // 3. Ensure the active Admin appears in the registry
+  if (currentUid === PRIMARY_ADMIN_UID) {
+    const hasAdminInList = mergedUsersMap.has(PRIMARY_ADMIN_UID);
     if (!hasAdminInList) {
       const activeAdminRecord: AdminUserRecord = {
-        id: currentUid || `admin-${Date.now()}`,
-        name: currentUser?.name || auth.currentUser?.displayName || 'Administrator',
-        email: currentEmail,
+        id: PRIMARY_ADMIN_UID,
+        name: currentUser?.name || auth.currentUser?.displayName || 'TravelWise Administrator',
+        email: currentUser?.email || auth.currentUser?.email || 'admin@travelwise.ai',
         role: 'admin',
         status: 'active',
         profile_image: currentUser?.profile_image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
@@ -209,7 +209,7 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
         filesCount: 1,
         files: [
           {
-            id: `file-avatar-${currentUid || 'admin'}`,
+            id: `file-avatar-${PRIMARY_ADMIN_UID}`,
             name: 'Admin Profile Avatar',
             url: currentUser?.profile_image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
             type: 'profile_image',
@@ -219,12 +219,11 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
         ],
         tripsCount: 0,
       };
-      mergedUsersMap.set(activeAdminRecord.id, activeAdminRecord);
+      mergedUsersMap.set(PRIMARY_ADMIN_UID, activeAdminRecord);
     }
   }
 
-  const result = Array.from(mergedUsersMap.values());
-  return result;
+  return Array.from(mergedUsersMap.values());
 }
 
 /**
@@ -233,6 +232,11 @@ export async function getAdminUsersAndFiles(currentUser?: User | null): Promise<
 export async function updateUserRoleAsAdmin(userId: string, newRole: string, currentUser?: User | null): Promise<void> {
   const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
   if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  // If attempting to alter primary admin, role must remain admin
+  if (userId === PRIMARY_ADMIN_UID && newRole !== 'admin') {
+    throw new Error('Cannot revoke primary administrator role.');
+  }
 
   // Update in Firestore
   try {
@@ -260,6 +264,10 @@ export async function updateUserStatusAsAdmin(userId: string, status: 'active' |
   const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
   if (!isAdm) throw new Error('Unauthorized: Admin access required.');
 
+  if (userId === PRIMARY_ADMIN_UID && status === 'suspended') {
+    throw new Error('Cannot suspend primary administrator account.');
+  }
+
   // Update in Firestore
   try {
     const userRef = doc(db, 'users', userId);
@@ -285,7 +293,7 @@ export async function updateUserStatusAsAdmin(userId: string, status: 'active' |
 export async function deleteUserAsAdmin(userId: string, currentUser?: User | null): Promise<void> {
   const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
   if (!isAdm) throw new Error('Unauthorized: Admin access required.');
-  if (userId === PRIMARY_ADMIN_UID || userId === 'usr-admin-001') {
+  if (userId === PRIMARY_ADMIN_UID) {
     throw new Error('Cannot delete primary administrator account.');
   }
 
@@ -352,6 +360,43 @@ export async function getUserTripsForAdmin(userId: string, currentUser?: User | 
 }
 
 /**
+ * Get all platform trips (Admin overview)
+ */
+export async function getAllTripsForAdmin(currentUser?: User | null): Promise<Trip[]> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  const tripsMap = new Map<string, Trip>();
+
+  try {
+    const tripsCol = collection(db, 'trips');
+    const snap = await getDocs(tripsCol);
+    snap.forEach((d) => {
+      const trip = d.data() as Trip;
+      if (trip && trip.id) tripsMap.set(trip.id, trip);
+    });
+  } catch (err) {
+    console.warn('Firestore all trips fetch note:', err);
+  }
+
+  try {
+    const res = await fetch('/api/trips');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.trips)) {
+        data.trips.forEach((t: Trip) => {
+          if (t && t.id) tripsMap.set(t.id, t);
+        });
+      }
+    }
+  } catch (err) {
+    console.warn('API trips fetch note:', err);
+  }
+
+  return Array.from(tripsMap.values());
+}
+
+/**
  * Delete a trip on behalf of admin moderation
  */
 export async function deleteTripAsAdmin(tripId: string, currentUser?: User | null): Promise<void> {
@@ -401,5 +446,225 @@ export async function deleteFileAsAdmin(file: AdminUserFile, userId: string, cur
     } catch (err) {
       console.warn('Firestore file delete note:', err);
     }
+  }
+}
+
+/**
+ * Community moderation functions
+ */
+export async function getAllCommunityPostsForAdmin(currentUser?: User | null): Promise<CommunityPost[]> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  const postsMap = new Map<string, CommunityPost>();
+
+  try {
+    const postsCol = collection(db, 'community_posts');
+    const snap = await getDocs(postsCol);
+    snap.forEach((d) => {
+      const post = d.data() as CommunityPost;
+      if (post && post.id) postsMap.set(post.id, post);
+    });
+  } catch (err) {
+    console.warn('Firestore community posts note:', err);
+  }
+
+  try {
+    const res = await fetch('/api/community/posts');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.posts)) {
+        data.posts.forEach((p: CommunityPost) => {
+          if (p && p.id) postsMap.set(p.id, p);
+        });
+      }
+    }
+  } catch (err) {
+    console.warn('Backend community posts note:', err);
+  }
+
+  return Array.from(postsMap.values());
+}
+
+export async function deleteCommunityPostAsAdmin(postId: string, currentUser?: User | null): Promise<void> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  try {
+    await deleteDoc(doc(db, 'community_posts', postId));
+  } catch (err) {
+    console.warn('Firestore post delete note:', err);
+  }
+
+  try {
+    await fetch(`/api/community/posts/${postId}`, {
+      method: 'DELETE',
+      headers: {
+        'x-user-id': PRIMARY_ADMIN_UID,
+        'x-user-role': 'admin',
+      },
+    });
+  } catch (err) {
+    console.warn('Backend post delete note:', err);
+  }
+}
+
+export async function getCommunityReportsForAdmin(currentUser?: User | null): Promise<CommunityReport[]> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  const reports: CommunityReport[] = [];
+  try {
+    const reportsCol = collection(db, 'community_reports');
+    const snap = await getDocs(reportsCol);
+    snap.forEach((d) => {
+      reports.push({ id: d.id, ...d.data() } as CommunityReport);
+    });
+  } catch (err) {
+    console.warn('Firestore community reports note:', err);
+  }
+
+  return reports;
+}
+
+export async function resolveCommunityReportAsAdmin(reportId: string, status: 'resolved' | 'dismissed', currentUser?: User | null): Promise<void> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  try {
+    await updateDoc(doc(db, 'community_reports', reportId), {
+      status,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: PRIMARY_ADMIN_UID,
+    });
+  } catch (err) {
+    console.warn('Firestore report update note:', err);
+  }
+}
+
+/**
+ * Places Catalog Administration
+ */
+export async function getPlacesCatalogForAdmin(currentUser?: User | null): Promise<Place[]> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  const placesMap = new Map<string, Place>();
+
+  try {
+    const placesCol = collection(db, 'places');
+    const snap = await getDocs(placesCol);
+    snap.forEach((d) => {
+      const place = d.data() as Place;
+      if (place && place.id) placesMap.set(place.id, place);
+    });
+  } catch (err) {
+    console.warn('Firestore places fetch note:', err);
+  }
+
+  try {
+    const res = await fetch('/api/places');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.places)) {
+        data.places.forEach((p: Place) => {
+          if (p && p.id) placesMap.set(p.id, p);
+        });
+      }
+    }
+  } catch (err) {
+    console.warn('Backend places fetch note:', err);
+  }
+
+  return Array.from(placesMap.values());
+}
+
+export async function savePlaceAsAdmin(place: Partial<Place>, currentUser?: User | null): Promise<Place> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  const placeId = place.id || `place-${Date.now()}`;
+  const completePlace: Place = {
+    id: placeId,
+    name: place.name || 'New Landmark',
+    destination: place.destination || 'India',
+    category: place.category || 'Attraction',
+    sub_category: place.sub_category || 'Landmark',
+    description: place.description || '',
+    latitude: place.latitude || 15.2993,
+    longitude: place.longitude || 74.124,
+    rating: place.rating || 4.8,
+    reviews_count: place.reviews_count || 120,
+    price_level: place.price_level || '$$',
+    estimated_cost: place.estimated_cost || 500,
+    image: place.image || 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80',
+    address: place.address || '',
+    opening_hours: place.opening_hours || '09:00 AM - 06:00 PM',
+    best_time_to_visit: place.best_time_to_visit || 'Morning or Sunset',
+    tags: place.tags || ['Scenic', 'Must Visit'],
+  };
+
+  try {
+    await setDoc(doc(db, 'places', placeId), completePlace, { merge: true });
+  } catch (err) {
+    console.warn('Firestore place save note:', err);
+  }
+
+  return completePlace;
+}
+
+export async function deletePlaceAsAdmin(placeId: string, currentUser?: User | null): Promise<void> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  try {
+    await deleteDoc(doc(db, 'places', placeId));
+  } catch (err) {
+    console.warn('Firestore place delete note:', err);
+  }
+}
+
+/**
+ * Feedbacks Administration
+ */
+export async function getFeedbacksForAdmin(currentUser?: User | null): Promise<FeedbackRecord[]> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  const feedbacks: FeedbackRecord[] = [];
+
+  try {
+    const feedCol = collection(db, 'feedbacks');
+    const snap = await getDocs(feedCol);
+    snap.forEach((d) => {
+      feedbacks.push({ id: d.id, ...d.data() } as FeedbackRecord);
+    });
+  } catch (err) {
+    console.warn('Firestore feedbacks fetch note:', err);
+  }
+
+  // Also check local storage feedback logs
+  try {
+    const local = JSON.parse(localStorage.getItem('travelwise_user_feedbacks') || '[]');
+    local.forEach((item: any, idx: number) => {
+      const id = item.id || `local-feed-${idx}`;
+      if (!feedbacks.some((f) => f.comment === item.comment && f.created_at === item.created_at)) {
+        feedbacks.push({ id, ...item });
+      }
+    });
+  } catch {}
+
+  feedbacks.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  return feedbacks;
+}
+
+export async function updateFeedbackStatusAsAdmin(feedbackId: string, status: 'reviewed' | 'resolved', currentUser?: User | null): Promise<void> {
+  const isAdm = checkIsAdmin(currentUser) || checkIsAdmin(auth.currentUser);
+  if (!isAdm) throw new Error('Unauthorized: Admin access required.');
+
+  try {
+    await updateDoc(doc(db, 'feedbacks', feedbackId), { status });
+  } catch (err) {
+    console.warn('Firestore feedback status note:', err);
   }
 }

@@ -14,6 +14,8 @@ import {
   PackingItem,
   TravelDNA,
 } from '../types';
+import { getStateByName, getStateById, ALL_INDIA_STATES } from '../data/indiaStates';
+import { searchIndianLocations, isIndianLocation, CORE_INDIAN_DESTINATIONS } from './indiaLocationService';
 
 // Rich Destination Knowledge Base
 export const DESTINATIONS_KNOWLEDGE: Record<string, DestinationInfo> = {
@@ -142,55 +144,55 @@ export const DESTINATIONS_KNOWLEDGE: Record<string, DestinationInfo> = {
     ],
     must_try_foods: ['Kerala Sadya on Banana Leaf', 'Karimeen Pollichathu', 'Appam with Stew', 'Malabar Biryani', 'Tender Coconut Water'],
   },
-  Paris: {
-    name: 'Paris',
-    country: 'France',
-    region: 'Western Europe',
-    tagline: 'The City of Light, Haute Couture & Romantic Boulevards',
+  Agra: {
+    name: 'Agra',
+    country: 'India',
+    region: 'Uttar Pradesh / Golden Triangle',
+    tagline: 'Timeless Mughal Grandeur, Marble Poetry & UNESCO Wonders',
     description:
-      'World-famous museums like the Louvre, sidewalk cafes along the Seine, architectural wonders, and Michelin-starred gastronomy.',
+      'Home to the iconic Taj Mahal, red sandstone Agra Fort, and royal Fatehpur Sikri. Renowned for marble inlay craftsmanship, Petha confections, and rich Mughal heritage.',
     image:
-      'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80',
-    popular_for: ['Eiffel Tower', 'Louvre Museum', 'Montmartre & Sacré-Cœur', 'Seine River Cruise', 'Croissants & Patisseries'],
-    best_season: 'April to June & September to November',
-    avg_budget_per_day: 12000,
-    latitude: 48.8566,
-    longitude: 2.3522,
-    highlighted_tags: ['Romantic', 'Art & Museums', 'Architecture', 'Fine Dining', 'Shopping'],
-    currency: 'EUR (€)',
-    climate: 'Temperate oceanic, 15°C - 22°C in spring/autumn',
-    emergency_contacts: { police: '112 / 17', ambulance: '15', tourist_helpline: '112' },
+      'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80',
+    popular_for: ['Taj Mahal Sunrise', 'Agra Fort', 'Fatehpur Sikri', 'Pietra Dura Marble Art', 'Petha & Mughlai Cuisine'],
+    best_season: 'October to March (Pleasant sunny days & cool evenings)',
+    avg_budget_per_day: 3200,
+    latitude: 27.1751,
+    longitude: 78.0421,
+    highlighted_tags: ['Mughal Heritage', 'Architecture', 'UNESCO Wonders', 'History', 'Photography'],
+    currency: 'INR (₹)',
+    climate: 'Semi-arid, 18°C - 26°C in winter months',
+    emergency_contacts: { police: '112 / 100', ambulance: '108', tourist_helpline: '1363' },
     local_etiquette: [
-      'Greet shopkeepers with a polite "Bonjour Madame/Monsieur"',
-      'Validate metro tickets and keep them until exiting the station',
-      'Take time to linger over coffee at outdoor terrace tables',
+      'Taj Mahal is closed on Fridays; visit at sunrise for serene lighting',
+      'Shoe covers or barefoot walking is required on the main marble mausoleum plinth',
+      'Choose licensed government approved tour guides inside monuments',
     ],
-    must_try_foods: ['Butter Croissant from Artisan Boulangerie', 'Boeuf Bourguignon', 'French Onion Soup', 'Macarons from Ladurée', 'Crème Brûlée'],
+    must_try_foods: ['Agra Petha (Angoori & Kesar)', 'Bedmi Puri with Aloo Sabzi', 'Mughlai Chicken & Paneer Korma', 'Dalmoth Savory Namkeen', 'Jalebi at Sadar Bazaar'],
   },
-  Tokyo: {
-    name: 'Tokyo',
-    country: 'Japan',
-    region: 'East Asia',
-    tagline: 'Futuristic Metropolises & Timeless Ancient Shrines',
+  Manali: {
+    name: 'Manali',
+    country: 'India',
+    region: 'Himachal Pradesh / Western Himalayas',
+    tagline: 'Snow-Capped Himalayan Summits, Pine Valleys & High Passes',
     description:
-      'Ultra-modern neon towers in Shinjuku, serene Meiji Shrine gardens, bullet trains, anime culture, and world-class ramen counters.',
+      'High-altitude retreat nestled in the Beas River valley, famed for Solang Valley adventure sports, Rohtang Pass glaciers, ancient cedar temples, and Old Manali cafes.',
     image:
-      'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
-    popular_for: ['Shibuya Scramble Crossing', 'Senso-ji Temple', 'Tsukiji Outer Market', 'Akihabara Tech & Anime', 'TeamLab Borderless'],
-    best_season: 'March to May (Cherry Blossoms) & October to November (Autumn Leaves)',
-    avg_budget_per_day: 14000,
-    latitude: 35.6762,
-    longitude: 139.6503,
-    highlighted_tags: ['Futuristic', 'Temples', 'Anime & Tech', 'Culinary', 'Clean & Safe'],
-    currency: 'JPY (¥)',
-    climate: 'Four seasons, 14°C - 20°C in spring and autumn',
-    emergency_contacts: { police: '110', ambulance: '119', tourist_helpline: '03-3201-3331' },
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80',
+    popular_for: ['Solang Valley Adventures', 'Rohtang Pass & Atal Tunnel', 'Hadimba Cedar Temple', 'Old Manali Cafes', 'Paragliding & Rafting'],
+    best_season: 'October to June (Snow sports in winter, pleasant summer weather)',
+    avg_budget_per_day: 3500,
+    latitude: 32.2432,
+    longitude: 77.1892,
+    highlighted_tags: ['Snow Mountains', 'Adventure', 'Pine Forests', 'Cafes', 'Trekking'],
+    currency: 'INR (₹)',
+    climate: 'Alpine, -2°C to 15°C in winter, 15°C - 25°C in summer',
+    emergency_contacts: { police: '112 / 100', ambulance: '108', tourist_helpline: '1363' },
     local_etiquette: [
-      'Stand on the left side of escalators (Tokyo standard)',
-      'Keep voice low on trains and avoid phone conversations',
-      'No tipping required; courteous service is customary',
+      'Check weather advisories and Rohtang permits before high altitude drives',
+      'Wear warm thermal layers and waterproof footwear for snow excursions',
+      'Respect the tranquility of ancient cedar forests around Hadimba Temple',
     ],
-    must_try_foods: ['Tonkotsu Ramen with Chashu', 'Fresh Nigiri Sushi', 'Matcha Parfait in Asakusa', 'Wagyu Beef Skewers', 'Fluffy Souffle Pancakes'],
+    must_try_foods: ['Himachali Siddu with Ghee', 'Trout Fish Fry', 'Babru Bread', 'Kullu Dham Thali', 'Hot Apple Cider & Tibetan Momos'],
   },
   Varanasi: {
     name: 'Varanasi',
@@ -219,7 +221,7 @@ export const DESTINATIONS_KNOWLEDGE: Record<string, DestinationInfo> = {
   },
 };
 
-// Fallback dynamic generator for any custom destination entered by user
+// Dynamic generator for destinations across India
 export const getDestinationMetadata = (destName: string): DestinationInfo => {
   const normalized = destName.trim();
   const foundKey = Object.keys(DESTINATIONS_KNOWLEDGE).find(
@@ -229,30 +231,87 @@ export const getDestinationMetadata = (destName: string): DestinationInfo => {
     return DESTINATIONS_KNOWLEDGE[foundKey];
   }
 
-  // Dynamic fallback synthesis for custom cities (e.g. Rome, Dubai, Manali, Singapore)
+  // Check comprehensive India 28 states dataset
+  const matchedState = getStateByName(normalized) || getStateById(normalized);
+  if (matchedState) {
+    return {
+      name: matchedState.name,
+      country: 'India',
+      region: `${matchedState.capital} (Capital) / ${matchedState.name}, India`,
+      tagline: matchedState.best_known_for[0] || `Explore the incredible wonders of ${matchedState.name}`,
+      description: matchedState.description,
+      image: matchedState.cover_image,
+      popular_for: matchedState.best_known_for.slice(0, 5),
+      best_season: matchedState.best_seasons,
+      avg_budget_per_day: (matchedState.budget_info.budget_tier.min + matchedState.budget_info.mid_tier.max) / 2 || 3500,
+      latitude: matchedState.map_center.latitude,
+      longitude: matchedState.map_center.longitude,
+      highlighted_tags: matchedState.popular_themes,
+      currency: matchedState.currency || 'INR (₹)',
+      climate: `Pleasant during ${matchedState.best_seasons}`,
+      emergency_contacts: { police: '112 / 100', ambulance: '108', tourist_helpline: '1363' },
+      local_etiquette: matchedState.accessibility_eco.responsible_tourism_tips || [
+        'Respect local cultural customs and shrines',
+        'Dress modestly when entering religious sites',
+        'Support local artisans and eco-friendly practices',
+      ],
+      must_try_foods: matchedState.food.map((f) => f.name).slice(0, 5),
+    };
+  }
+
+  // Check Indian location search engine
+  const searchedIndian = searchIndianLocations(normalized);
+  if (searchedIndian.length > 0) {
+    const loc = searchedIndian[0];
+    return {
+      name: loc.name,
+      country: 'India',
+      region: `${loc.district_or_city}, ${loc.state}, India`,
+      tagline: `Discover the breathtaking culture, landscapes & cuisine of ${loc.name}`,
+      description: loc.description,
+      image: loc.image,
+      popular_for: loc.activities.slice(0, 5),
+      best_season: loc.best_time_to_visit,
+      avg_budget_per_day: loc.budget_category === 'Budget' ? 2400 : loc.budget_category === 'Premium' ? 6500 : 3800,
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      highlighted_tags: loc.travel_themes,
+      currency: 'INR (₹)',
+      climate: 'Pleasant Indian climate for sightseeing',
+      emergency_contacts: { police: '112 / 100', ambulance: '108', tourist_helpline: '1363' },
+      local_etiquette: [
+        'Respect local heritage customs, sacred dress codes & temple traditions',
+        'Digital payments (UPI) are widely accepted across India',
+        'Keep small cash bills for local autos, rickshaws & street food',
+      ],
+      must_try_foods: ['Authentic Regional Thali', 'Local Street Food Specialties', 'Fresh Chai & Regional Sweets'],
+    };
+  }
+
+  // Dynamic Indian destination synthesis fallback
   return {
-    name: normalized || 'Global Destination',
-    country: 'International',
-    region: 'Popular Travel Destination',
-    tagline: `Experience the finest culture, cuisine & landmarks of ${normalized}`,
-    description: `Discover handpicked attractions, culinary hotspots, and unforgettable experiences curated specifically for your journey to ${normalized}.`,
+    name: normalized || 'Explore India',
+    country: 'India',
+    region: `${normalized}, India`,
+    tagline: `Experience authentic landmarks, regional culture & cuisine of ${normalized}`,
+    description: `Discover handpicked attractions, culinary hotspots, and unforgettable experiences curated specifically for your journey across ${normalized}, India.`,
     image:
-      'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80',
-    popular_for: ['Historic Landmarks', 'Local Food Trails', 'Scenic Viewpoints', 'Boutique Shopping', 'Cultural Tours'],
-    best_season: 'Spring to Autumn (Ideal sightseeing climate)',
-    avg_budget_per_day: 4500,
-    latitude: 28.6139,
-    longitude: 77.209,
-    highlighted_tags: ['Landmarks', 'Culture', 'Culinary', 'Sightseeing'],
-    currency: 'USD ($)',
-    climate: 'Temperate and pleasant for sightseeing',
-    emergency_contacts: { police: '112', ambulance: '112', tourist_helpline: 'Local Tourist Info' },
+      'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80',
+    popular_for: ['Historic Heritage', 'Local Food Trails', 'Scenic Viewpoints', 'Bazaar Shopping', 'Cultural Tours'],
+    best_season: 'October to March (Pleasant weather across India)',
+    avg_budget_per_day: 3500,
+    latitude: 22.5937,
+    longitude: 78.9629,
+    highlighted_tags: ['Heritage', 'Culture', 'Culinary', 'Sightseeing'],
+    currency: 'INR (₹)',
+    climate: 'Pleasant and sunny for exploration',
+    emergency_contacts: { police: '112 / 100', ambulance: '108', tourist_helpline: '1363' },
     local_etiquette: [
-      'Carry local currency for street vendors and transit',
-      'Dress comfortably with walking footwear',
-      'Respect local cultural customs and heritage sites',
+      'Carry local INR currency or UPI apps for street vendors and local transit',
+      'Dress comfortably with walking footwear for forts, temples and trails',
+      'Respect sacred sanctums, local customs and heritage monument guidelines',
     ],
-    must_try_foods: ['Local Signature Dish', 'Regional Street Food Delicacy', 'Traditional Bakery Treats'],
+    must_try_foods: ['Regional Signature Thali', 'Fresh Street Food Delicacies', 'Traditional Sweets & Masala Chai'],
   };
 };
 

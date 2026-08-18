@@ -66,8 +66,8 @@ export const CommunityTripsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated } = useAuth();
 
-  // Active view tab: 'feed' | 'saved' | 'my_posts'
-  const [activeTab, setActiveTab] = useState<'feed' | 'saved' | 'my_posts'>('feed');
+  // Active view tab: 'feed' | 'following' | 'saved' | 'my_posts'
+  const [activeTab, setActiveTab] = useState<'feed' | 'following' | 'saved' | 'my_posts'>('feed');
 
   // Search and filters
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
@@ -77,6 +77,7 @@ export const CommunityTripsPage: React.FC = () => {
 
   // Data states
   const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [followingPosts, setFollowingPosts] = useState<CommunityPost[]>([]);
   const [savedPosts, setSavedPosts] = useState<CommunityPost[]>([]);
   const [myPosts, setMyPosts] = useState<CommunityPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -112,12 +113,15 @@ export const CommunityTripsPage: React.FC = () => {
     };
   }, []);
 
-  // Fetch saved and user's posts when switching tabs or when authenticated
+  // Fetch saved, following, and user's posts when switching tabs or when authenticated
   const loadTabSpecificData = async () => {
     if (!isAuthenticated || !user) return;
 
     try {
-      if (activeTab === 'saved') {
+      if (activeTab === 'following') {
+        const res = await CommunityService.getPosts({ filter: 'following' });
+        setFollowingPosts(res.posts || []);
+      } else if (activeTab === 'saved') {
         const saved = await CommunityService.getSavedPosts();
         setSavedPosts(saved);
       } else if (activeTab === 'my_posts') {
@@ -148,10 +152,11 @@ export const CommunityTripsPage: React.FC = () => {
 
   // Filter and search computation
   const currentList = useMemo(() => {
+    if (activeTab === 'following') return followingPosts;
     if (activeTab === 'saved') return savedPosts;
     if (activeTab === 'my_posts') return myPosts;
     return posts;
-  }, [activeTab, posts, savedPosts, myPosts]);
+  }, [activeTab, posts, followingPosts, savedPosts, myPosts]);
 
   const filteredPosts = useMemo(() => {
     let result = [...currentList];
@@ -263,7 +268,7 @@ export const CommunityTripsPage: React.FC = () => {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#66736C]" />
               <input
                 type="text"
-                placeholder="Search by destination (Goa, Jaipur, Bali), story keywords, or traveler name..."
+                placeholder="Search Indian destinations (Goa, Jaipur, Manali, Kerala), story keywords, or traveler name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-white text-[#18221E] placeholder:text-[#66736C] pl-11 pr-10 py-3 rounded-2xl text-xs sm:text-sm font-medium shadow-md border border-transparent focus:outline-none focus:ring-2 focus:ring-[#C8A96B]"
@@ -283,7 +288,7 @@ export const CommunityTripsPage: React.FC = () => {
 
       {/* Main Content Container */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        {/* Navigation Tabs (Feed / Saved / My Posts) & Refresh */}
+        {/* Navigation Tabs (Feed / Following / Saved / My Posts) & Refresh */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E3E7E2] pb-4">
           <div className="flex items-center gap-2 overflow-x-auto">
             <button
@@ -295,10 +300,28 @@ export const CommunityTripsPage: React.FC = () => {
               }`}
             >
               <Globe className="w-4 h-4 text-[#C8A96B]" />
-              <span>Community Feed</span>
+              <span>Explore</span>
               <span className="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">
                 {posts.length}
               </span>
+            </button>
+
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  navigate('/login?redirect=/community');
+                  return;
+                }
+                setActiveTab('following');
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === 'following'
+                  ? 'bg-[#0B3D2E] text-white shadow-xs'
+                  : 'bg-white text-[#66736C] border border-[#E3E7E2] hover:text-[#18221E]'
+              }`}
+            >
+              <Users className="w-4 h-4 text-[#C8A96B]" />
+              <span>Following</span>
             </button>
 
             <button
@@ -316,7 +339,7 @@ export const CommunityTripsPage: React.FC = () => {
               }`}
             >
               <Bookmark className="w-4 h-4 text-[#C8A96B]" />
-              <span>Saved Posts</span>
+              <span>Saved</span>
             </button>
 
             <button
@@ -334,7 +357,7 @@ export const CommunityTripsPage: React.FC = () => {
               }`}
             >
               <User className="w-4 h-4 text-[#C8A96B]" />
-              <span>My Published Posts</span>
+              <span>My Stories</span>
             </button>
           </div>
 
@@ -442,14 +465,18 @@ export const CommunityTripsPage: React.FC = () => {
             </div>
             <div className="space-y-1">
               <h3 className="text-base font-bold text-[#18221E]">
-                {activeTab === 'saved'
+                {activeTab === 'following'
+                  ? 'No Posts From Followed Travelers'
+                  : activeTab === 'saved'
                   ? 'No Saved Posts Yet'
                   : activeTab === 'my_posts'
                   ? 'You Haven’t Posted Yet'
                   : 'No Community Posts Match Your Filters'}
               </h3>
               <p className="text-xs text-[#66736C] leading-relaxed">
-                {activeTab === 'saved'
+                {activeTab === 'following'
+                  ? 'Follow other travelers on TravelWise to see their latest itineraries, guides, and stories in your personal feed.'
+                  : activeTab === 'saved'
                   ? 'Bookmark useful posts and itineraries using the bookmark icon on any community card.'
                   : activeTab === 'my_posts'
                   ? 'Share your first trip itinerary or travel story with the TravelWise community.'

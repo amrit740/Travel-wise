@@ -37,13 +37,16 @@ export const SavedPlacesPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e2e8f0]">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 font-display">
+          <span className="text-xs uppercase tracking-widest text-[#C59B27] font-medium block mb-1">
+            Personal Bookmarks
+          </span>
+          <h1 className="font-serif-title text-3xl font-medium text-[#0f172a]">
             Saved Places & Bookmarks
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Spots you have saved for future travel adventures.
+          <p className="text-xs sm:text-sm text-[#64748b] font-light mt-1">
+            Spots you have saved for future travel adventures across India.
           </p>
         </div>
 
@@ -54,31 +57,31 @@ export const SavedPlacesPage: React.FC = () => {
               const dest = savedPlaces[0]?.place?.destination || 'Goa';
               navigate(`/create-trip?destination=${encodeURIComponent(dest)}`);
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md shadow-orange-600/20 active:scale-95"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] text-xs font-semibold shadow-md border border-[#C59B27]/30 active:scale-95 transition-all"
           >
-            <Sparkles className="w-4 h-4 text-orange-200" />
+            <Sparkles className="w-4 h-4 text-[#C59B27]" />
             <span>Plan Trip with Saved Spots</span>
           </button>
         )}
       </div>
 
       {isLoading ? (
-        <div className="py-20 text-center text-slate-400 font-semibold text-xs">
+        <div className="py-20 text-center text-[#64748b] font-medium text-xs">
           Loading bookmarks...
         </div>
       ) : savedPlaces.length === 0 ? (
-        <div className="max-w-md mx-auto py-16 text-center space-y-4 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto">
-            <Bookmark className="w-8 h-8" />
+        <div className="max-w-md mx-auto py-16 text-center space-y-4 bg-[#FAFAF8] rounded-3xl p-8 border border-[#e2e8f0] shadow-xs">
+          <div className="w-16 h-16 rounded-2xl bg-[#0f172a]/10 text-[#0f172a] flex items-center justify-center mx-auto">
+            <Bookmark className="w-8 h-8 text-[#C59B27]" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900">No Saved Places Yet</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <h3 className="text-lg font-bold text-[#0f172a]">No Saved Places Yet</h3>
+          <p className="text-xs text-[#64748b] leading-relaxed">
             As you explore destinations, click the bookmark icon on any attraction, restaurant, or hotel to save it here.
           </p>
           <button
             type="button"
             onClick={() => navigate('/explore')}
-            className="px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-bold shadow-xs hover:bg-orange-700"
+            className="px-5 py-2.5 rounded-full bg-[#0f172a] text-[#f8fafc] text-xs font-semibold shadow-xs hover:bg-[#1e293b] border border-[#C59B27]/30"
           >
             Explore Places
           </button>
@@ -92,7 +95,7 @@ export const SavedPlacesPage: React.FC = () => {
             return (
               <div
                 key={sp.id}
-                className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-white rounded-3xl border border-[#e2e8f0] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div className="relative h-44">
                   <img
@@ -116,8 +119,8 @@ export const SavedPlacesPage: React.FC = () => {
                   </button>
 
                   <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
-                    <span className="flex items-center gap-1 font-bold bg-amber-500/90 px-2 py-0.5 rounded-md">
-                      <Star className="w-3 h-3 fill-white text-white" />
+                    <span className="flex items-center gap-1 font-bold bg-[#C59B27] px-2 py-0.5 rounded-md text-[#0f172a]">
+                      <Star className="w-3 h-3 fill-[#0f172a] text-[#0f172a]" />
                       {place.rating}
                     </span>
                     <span className="font-bold">
@@ -128,24 +131,24 @@ export const SavedPlacesPage: React.FC = () => {
 
                 <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="space-y-1">
-                    <h3 className="font-bold text-base text-slate-900">{place.name}</h3>
-                    <p className="text-xs text-slate-500 line-clamp-2">{place.description}</p>
+                    <h3 className="font-bold text-base text-[#0f172a]">{place.name}</h3>
+                    <p className="text-xs text-[#64748b] line-clamp-2">{place.description}</p>
                     <p className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
                       <span className="truncate">{place.address}</span>
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400">
+                  <div className="pt-3 border-t border-[#e2e8f0] flex items-center justify-between">
+                    <span className="text-[11px] text-[#64748b]">
                       Saved on {new Date(sp.created_at).toLocaleDateString()}
                     </span>
                     <button
                       type="button"
                       onClick={() => navigate(`/create-trip?destination=${place.destination}`)}
-                      className="px-3.5 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 shadow-xs flex items-center gap-1"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-[#f8fafc] text-xs font-semibold shadow-xs flex items-center gap-1 border border-[#C59B27]/30"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" />
                       <span>Plan Trip</span>
                     </button>
                   </div>

@@ -10,6 +10,7 @@ import aiChatRouter from './server/routes/aiChatRoutes';
 import analyticsRouter from './server/routes/analyticsRoutes';
 import adminRouter from './server/routes/adminRoutes';
 import communityRouter from './server/routes/communityRoutes';
+import fileRouter from './server/routes/fileRoutes';
 
 dotenv.config();
 
@@ -33,6 +34,7 @@ async function startServer() {
   // Mount API routes
   app.use('/api/auth', authRouter);
   app.use('/api/community', communityRouter);
+  app.use('/api', fileRouter);
   app.use('/api', adminRouter);
   app.use('/api', tripRouter);
   app.use('/api', placeRouter);

@@ -1,45 +1,67 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #0B3D2E;
-  --color-forest-dark: #07261D;
-  --color-forest-light: #124D3B;
-  --color-emerald: #176B50;
-  --color-emerald-light: #208766;
-  --color-gold: #C8A96B;
-  --color-gold-light: #DFCA9B;
-  --color-gold-dark: #9E8043;
-  --color-ivory: #F7F5EF;
-  --color-ivory-light: #FAF9F5;
-  --color-ivory-dark: #EFECE3;
-  --color-warm-white: #FFFFFF;
-  --color-charcoal: #18221E;
-  --color-charcoal-light: #2C3A34;
-  --color-muted: #66736C;
-  --color-muted-light: #8E9C95;
-  --color-border: #E3E7E2;
-  --color-border-dark: #CDD5CC;
+  --color-primary: #0F172A;
+  --color-primary-light: #1E293B;
+  --color-primary-dark: #020617;
+  
+  --color-accent: #C59B27;
+  --color-accent-light: #DFCA9B;
+  --color-accent-dark: #9E7D1E;
+
+  --color-forest: #1E293B;
+  --color-forest-dark: #0F172A;
+  --color-forest-light: #334155;
+  --color-emerald: #0F766E;
+  --color-emerald-light: #14B8A6;
+  --color-gold: #C59B27;
+  --color-gold-light: #E5C365;
+  --color-gold-dark: #9A7718;
+  --color-ivory: #FAFAF8;
+  --color-ivory-light: #FFFFFF;
+  --color-ivory-dark: #F1F1ED;
+  --color-warm-white: #FAFAF8;
+  --color-charcoal: #0F172A;
+  --color-charcoal-light: #334155;
+  --color-muted: #64748B;
+  --color-muted-light: #94A3B8;
+  --color-border: #E2E8F0;
+  --color-border-dark: #CBD5E1;
 
   --font-serif: "Playfair Display", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :root {
-  --forest: #0B3D2E;
-  --emerald: #176B50;
-  --gold: #C8A96B;
-  --ivory: #F7F5EF;
+  --background: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-secondary: #F4F4F1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --border-hover: #CBD5E1;
+  --accent: #C59B27;
+  --accent-soft: #FBF7EE;
+  --success: #0F766E;
+  --warning: #D97706;
+  --danger: #E11D48;
+  --forest: #0F172A;
+  --emerald: #0F766E;
+  --gold: #C59B27;
+  --ivory: #FAFAF8;
   --white: #FFFFFF;
-  --charcoal: #18221E;
-  --muted: #66736C;
-  --border: #E3E7E2;
+  --charcoal: #0F172A;
+  --muted: #64748B;
 }
 
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #F7F5EF;
-    color: #18221E;
+    background-color: #FAFAF8;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -53,7 +75,69 @@
   height: 100%;
   z-index: 10;
   border-radius: 1rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #e2e8f0;
+}
+
+/* Tailwind CSS reset override for Leaflet tiles */
+.leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  width: 256px !important;
+  height: 256px !important;
+}
+
+.leaflet-pane {
+  z-index: 400 !important;
+}
+
+.leaflet-tile-pane {
+  z-index: 200 !important;
+}
+
+.leaflet-overlay-pane {
+  z-index: 400 !important;
+}
+
+.leaflet-shadow-pane {
+  z-index: 500 !important;
+}
+
+.leaflet-marker-pane {
+  z-index: 600 !important;
+}
+
+.leaflet-tooltip-pane {
+  z-index: 650 !important;
+}
+
+.leaflet-popup-pane {
+  z-index: 700 !important;
+}
+
+.leaflet-control {
+  z-index: 800 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(227, 231, 226, 0.8) !important;
+  padding: 4px !important;
+}
+
+.leaflet-popup-content {
+  margin: 8px 10px !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.custom-map-pin, .custom-leaflet-pin, .custom-temp-pin {
+  background: transparent;
+  border: none;
 }
 
 .custom-marker {
@@ -62,16 +146,16 @@
   justify-content: center;
   border-radius: 50%;
   color: white;
-  background-color: #0B3D2E;
-  border: 2px solid #C8A96B;
+  background-color: #0F172A;
+  border: 2px solid #C59B27;
   font-weight: bold;
-  box-shadow: 0 4px 10px rgba(11, 61, 46, 0.3);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.3);
   transition: transform 0.2s ease;
 }
 
 .custom-marker:hover {
   transform: scale(1.15);
-  background-color: #176B50;
+  background-color: #1E293B;
   z-index: 1000 !important;
 }
 
@@ -84,11 +168,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C8D1CA;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8E9C95;
+  background: #94A3B8;
 }
 
 @media print {

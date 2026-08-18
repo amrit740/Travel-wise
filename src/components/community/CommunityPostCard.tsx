@@ -26,6 +26,7 @@ import {
   ExternalLink,
   ChevronDown,
   ChevronUp,
+  CornerDownRight,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { apiTrips } from '../../services/api';
@@ -105,6 +106,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<CommunityComment[]>([]);
   const [newCommentText, setNewCommentText] = useState('');
+  const [replyingTo, setReplyingTo] = useState<{ id: string; userName: string } | null>(null);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editCommentText, setEditCommentText] = useState('');
@@ -202,14 +204,30 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
 
     setIsSubmittingComment(true);
     try {
-      const added = await CommunityService.addComment(post.id, newCommentText.trim(), {
-        id: user.id,
-        name: user.name,
-        profile_image: user.profile_image,
-      });
-      setComments((prev) => [...prev, added]);
+      const added = await CommunityService.addComment(
+        post.id,
+        newCommentText.trim(),
+        replyingTo?.id,
+        {
+          id: user.id,
+          name: user.name,
+          profile_image: user.profile_image,
+        }
+      );
+      if (replyingTo?.id) {
+        setComments((prev) =>
+          prev.map((c) =>
+            c.id === replyingTo.id
+              ? { ...c, replies: [...(c.replies || []), added] }
+              : c
+          )
+        );
+      } else {
+        setComments((prev) => [...prev, { ...added, replies: [] }]);
+      }
       setCommentsCount((prev) => prev + 1);
       setNewCommentText('');
+      setReplyingTo(null);
     } catch (err) {
       console.error('Failed to add comment:', err);
     } finally {
@@ -217,22 +235,47 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
     }
   };
 
-  const handleDeleteComment = async (commentId: string) => {
+  const handleDeleteComment = async (commentId: string, parentCommentId?: string) => {
     if (!confirm('Are you sure you want to delete this comment?')) return;
     try {
       await CommunityService.deleteComment(commentId, post.id);
-      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      if (parentCommentId) {
+        setComments((prev) =>
+          prev.map((c) =>
+            c.id === parentCommentId
+              ? { ...c, replies: (c.replies || []).filter((r) => r.id !== commentId) }
+              : c
+          )
+        );
+      } else {
+        setComments((prev) => prev.filter((c) => c.id !== commentId));
+      }
       setCommentsCount((prev) => Math.max(0, prev - 1));
     } catch (err) {
       console.error('Failed to delete comment:', err);
     }
   };
 
-  const handleUpdateComment = async (commentId: string) => {
+  const handleUpdateComment = async (commentId: string, parentCommentId?: string) => {
     if (!editCommentText.trim()) return;
     try {
       const updated = await CommunityService.updateComment(commentId, editCommentText.trim());
-      setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+      if (parentCommentId) {
+        setComments((prev) =>
+          prev.map((c) =>
+            c.id === parentCommentId
+              ? {
+                  ...c,
+                  replies: (c.replies || []).map((r) => (r.id === commentId ? { ...r, ...updated } : r)),
+                }
+              : c
+          )
+        );
+      } else {
+        setComments((prev) =>
+          prev.map((c) => (c.id === commentId ? { ...c, ...updated } : c))
+        );
+      }
       setEditingCommentId(null);
       setEditCommentText('');
     } catch (err) {
@@ -304,14 +347,14 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
-      className="bg-white rounded-2xl border border-[#E3E7E2] shadow-sm hover:shadow-md transition-all overflow-hidden"
+      className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden"
     >
       {/* Top Author Bar */}
-      <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-[#E3E7E2]/60">
+      <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-slate-100">
         <div className="flex items-center gap-3">
           <button
             onClick={() => onViewProfile && onViewProfile(post.author_id)}
-            className="w-11 h-11 rounded-xl overflow-hidden border border-[#E3E7E2] bg-[#F7F5EF] flex-shrink-0 hover:ring-2 hover:ring-[#0B3D2E] transition-all"
+            className="w-11 h-11 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0 hover:ring-2 hover:ring-slate-900 transition-all"
             title={`View ${post.author_name}'s travel profile`}
           >
             <img
@@ -327,7 +370,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onViewProfile && onViewProfile(post.author_id)}
-                className="text-sm font-bold text-[#18221E] hover:text-[#0B3D2E] hover:underline transition-colors"
+                className="text-sm font-bold text-slate-900 hover:underline transition-colors"
               >
                 {post.author_name}
               </button>
@@ -337,9 +380,9 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-[#66736C]">
-              <span className="flex items-center gap-1 text-[#0B3D2E] font-medium">
-                <MapPin className="w-3 h-3 text-[#C8A96B]" />
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1 text-slate-900 font-medium">
+                <MapPin className="w-3 h-3 text-[#C59B27]" />
                 {post.destination}
               </span>
               <span>•</span>
@@ -360,20 +403,20 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
           <div className="relative">
             <button
               onClick={() => setShowMenu(!showMenu)}
-              className="p-1.5 text-[#66736C] hover:text-[#18221E] hover:bg-[#F7F5EF] rounded-lg transition-colors"
+              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
 
             {showMenu && (
-              <div className="absolute right-0 top-8 z-30 w-44 bg-white rounded-xl shadow-xl border border-[#E3E7E2] py-1 text-xs">
+              <div className="absolute right-0 top-8 z-30 w-44 bg-white rounded-xl shadow-xl border border-slate-200 py-1 text-xs">
                 {isAuthor && onEditPost && (
                   <button
                     onClick={() => {
                       setShowMenu(false);
                       onEditPost(post);
                     }}
-                    className="w-full text-left px-3.5 py-2 flex items-center gap-2 text-[#18221E] hover:bg-[#F7F5EF]"
+                    className="w-full text-left px-3.5 py-2 flex items-center gap-2 text-slate-900 hover:bg-slate-50"
                   >
                     <Edit2 className="w-3.5 h-3.5 text-blue-600" />
                     Edit Post
@@ -396,7 +439,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                     setShowMenu(false);
                     if (onReportPost) onReportPost(post.id, post.title);
                   }}
-                  className="w-full text-left px-3.5 py-2 flex items-center gap-2 text-[#66736C] hover:bg-[#F7F5EF]"
+                  className="w-full text-left px-3.5 py-2 flex items-center gap-2 text-slate-600 hover:bg-slate-50"
                 >
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                   Report Post
@@ -410,19 +453,19 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
       {/* Main Content Area */}
       <div className="p-4 sm:p-5 space-y-3.5">
         {/* Post Title */}
-        <h3 className="text-base sm:text-lg font-serif font-bold text-[#18221E] leading-snug">
+        <h3 className="text-base sm:text-lg font-serif font-bold text-slate-900 leading-snug">
           {post.title}
         </h3>
 
         {/* Post Body / Story */}
-        <div className="text-sm text-[#384640] leading-relaxed whitespace-pre-line">
+        <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
           {isLongContent && !isExpanded ? (
             <>
               {post.content.slice(0, 280)}...
               <button
                 type="button"
                 onClick={() => setIsExpanded(true)}
-                className="ml-1.5 text-xs font-semibold text-[#0B3D2E] hover:underline inline-flex items-center gap-0.5"
+                className="ml-1.5 text-xs font-semibold text-slate-900 hover:underline inline-flex items-center gap-0.5"
               >
                 Read more <ChevronDown className="w-3 h-3" />
               </button>
@@ -434,7 +477,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsExpanded(false)}
-                  className="ml-2 text-xs font-semibold text-[#0B3D2E] hover:underline inline-flex items-center gap-0.5"
+                  className="ml-2 text-xs font-semibold text-slate-900 hover:underline inline-flex items-center gap-0.5"
                 >
                   Show less <ChevronUp className="w-3 h-3" />
                 </button>
@@ -445,26 +488,26 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
 
         {/* Attached Trip Snapshot (Interactive Card + Remix Feature) */}
         {post.trip_snapshot && (
-          <div className="mt-4 p-4 rounded-xl bg-gradient-to-br from-[#F7F5EF] to-white border border-[#C8A96B]/40 shadow-xs space-y-3">
+          <div className="mt-4 p-4 rounded-xl bg-gradient-to-br from-slate-50 to-white border border-[#C59B27]/40 shadow-xs space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-[#0B3D2E] text-white text-[10px] font-bold tracking-wide uppercase">
+                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold tracking-wide uppercase">
                     Attached Itinerary
                   </span>
-                  <span className="text-xs font-semibold text-[#66736C]">
+                  <span className="text-xs font-semibold text-slate-500">
                     {post.trip_snapshot.duration || 3} Days • {post.trip_snapshot.traveler_type || 'Explorer'}
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-[#18221E]">
+                <h4 className="text-sm font-bold text-slate-900">
                   {post.trip_snapshot.title || post.destination}
                 </h4>
               </div>
 
               {post.trip_snapshot.total_budget && (
                 <div className="text-right">
-                  <span className="text-xs text-[#66736C] block">Estimated Budget</span>
-                  <span className="text-xs font-bold text-[#0B3D2E]">
+                  <span className="text-xs text-slate-500 block">Estimated Budget</span>
+                  <span className="text-xs font-bold text-slate-900">
                     {formatCurrency(post.trip_snapshot.total_budget, post.trip_snapshot.currency || 'INR')}
                   </span>
                 </div>
@@ -472,27 +515,27 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
             </div>
 
             {post.trip_snapshot.itinerary_summary && (
-              <p className="text-xs text-[#66736C] line-clamp-2">
+              <p className="text-xs text-slate-600 line-clamp-2">
                 {post.trip_snapshot.itinerary_summary}
               </p>
             )}
 
             {/* Remix Button */}
-            <div className="pt-2 border-t border-[#E3E7E2] flex items-center justify-between">
-              <span className="text-[11px] text-[#66736C] flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#C8A96B]" />
+            <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[#C59B27]" />
                 Love this plan? Copy & customize it for your next trip!
               </span>
               <button
                 type="button"
                 onClick={handleRemix}
                 disabled={isRemixing}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B3D2E] text-white text-xs font-bold shadow-xs hover:bg-[#0B3D2E]/90 active:scale-95 transition-all disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-xs hover:bg-slate-800 active:scale-95 transition-all disabled:opacity-50"
               >
                 {isRemixing ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C8A96B]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5C365]" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#C8A96B]" />
+                  <Copy className="w-3.5 h-3.5 text-[#E5C365]" />
                 )}
                 <span>Remix This Trip</span>
               </button>
@@ -537,7 +580,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
             {post.tags.map((tag, i) => (
               <span
                 key={i}
-                className="px-2 py-0.5 rounded-full bg-[#F7F5EF] text-[#66736C] text-xs font-medium border border-[#E3E7E2]"
+                className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200"
               >
                 #{tag}
               </span>
@@ -547,13 +590,13 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
       </div>
 
       {/* Interactive Action Bar */}
-      <div className="px-4 sm:px-5 py-3 border-t border-[#E3E7E2] bg-[#FDFCF9] flex items-center justify-between">
+      <div className="px-4 sm:px-5 py-3 border-t border-slate-200 bg-white flex items-center justify-between">
         <div className="flex items-center gap-4 sm:gap-6">
           {/* Like Button */}
           <button
             onClick={handleToggleLike}
             className={`flex items-center gap-1.5 text-xs font-semibold transition-colors ${
-              isLiked ? 'text-rose-600' : 'text-[#66736C] hover:text-rose-600'
+              isLiked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-600'
             }`}
           >
             <Heart className={`w-4 h-4 ${isLiked ? 'fill-rose-600' : ''}`} />
@@ -563,7 +606,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
           {/* Comment Button */}
           <button
             onClick={() => setShowComments(!showComments)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#66736C] hover:text-[#0B3D2E] transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
           >
             <MessageSquare className="w-4 h-4" />
             <span>{commentsCount}</span>
@@ -573,10 +616,10 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
           <button
             onClick={handleToggleSave}
             className={`flex items-center gap-1.5 text-xs font-semibold transition-colors ${
-              isSaved ? 'text-[#0B3D2E]' : 'text-[#66736C] hover:text-[#0B3D2E]'
+              isSaved ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#0B3D2E]' : ''}`} />
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-slate-900' : ''}`} />
             <span>{savesCount}</span>
           </button>
         </div>
@@ -584,11 +627,11 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
         {/* Share Button */}
         <button
           onClick={handleShare}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#66736C] hover:text-[#0B3D2E] transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
           title="Share post"
         >
           {isCopiedLink ? (
-            <span className="text-emerald-700 font-bold flex items-center gap-1">
+            <span className="text-teal-700 font-semibold flex items-center gap-1">
               <Check className="w-3.5 h-3.5" /> Copied!
             </span>
           ) : (
@@ -607,8 +650,25 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="border-t border-[#E3E7E2] bg-[#F7F5EF] p-4 sm:p-5 space-y-4"
+            className="border-t border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-4"
           >
+            {/* Replying banner indicator */}
+            {replyingTo && (
+              <div className="flex items-center justify-between px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-800">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <CornerDownRight className="w-3.5 h-3.5 text-slate-600" />
+                  Replying to <strong className="font-semibold text-slate-900">@{replyingTo.userName}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReplyingTo(null)}
+                  className="text-slate-500 hover:text-slate-900 font-bold px-1.5 py-0.5 rounded text-xs transition-colors"
+                >
+                  ✕ Cancel
+                </button>
+              </div>
+            )}
+
             {/* New Comment Input */}
             <form onSubmit={handleAddComment} className="flex gap-2">
               <input
@@ -616,17 +676,19 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                 value={newCommentText}
                 onChange={(e) => setNewCommentText(e.target.value)}
                 placeholder={
-                  isAuthenticated
-                    ? 'Write a comment or ask for tips...'
-                    : 'Log in to join the conversation...'
+                  !isAuthenticated
+                    ? 'Log in to join the conversation...'
+                    : replyingTo
+                    ? `Reply to @${replyingTo.userName}...`
+                    : 'Write a comment or ask for tips...'
                 }
                 disabled={!isAuthenticated || isSubmittingComment}
-                className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#E3E7E2] text-xs text-[#18221E] placeholder:text-[#66736C] focus:outline-none focus:border-[#0B3D2E] disabled:bg-gray-100"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 disabled:bg-gray-100"
               />
               <button
                 type="submit"
                 disabled={!isAuthenticated || isSubmittingComment || !newCommentText.trim()}
-                className="px-3 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-40 hover:bg-[#0B3D2E]/90 transition-colors flex items-center gap-1"
+                className="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold disabled:opacity-40 hover:bg-slate-800 transition-colors flex items-center gap-1"
               >
                 {isSubmittingComment ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -638,9 +700,9 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
             </form>
 
             {/* Comments List */}
-            <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {comments.length === 0 ? (
-                <p className="text-xs text-center py-4 text-[#66736C]">
+                <p className="text-xs text-center py-4 text-slate-400">
                   No comments yet. Be the first to share your thoughts!
                 </p>
               ) : (
@@ -651,7 +713,7 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                   return (
                     <div
                       key={comment.id}
-                      className="p-3 bg-white rounded-xl border border-[#E3E7E2] text-xs space-y-1"
+                      className="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -663,8 +725,8 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                             alt={comment.user_name}
                             className="w-5 h-5 rounded-full object-cover"
                           />
-                          <span className="font-bold text-[#18221E]">{comment.user_name}</span>
-                          <span className="text-[10px] text-[#66736C]">
+                          <span className="font-bold text-slate-900">{comment.user_name}</span>
+                          <span className="text-[10px] text-slate-500">
                             {new Date(comment.created_at).toLocaleDateString()}
                           </span>
                         </div>
@@ -677,14 +739,16 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                                   setEditingCommentId(comment.id);
                                   setEditCommentText(comment.content);
                                 }}
-                                className="p-1 text-[#66736C] hover:text-[#0B3D2E]"
+                                className="p-1 text-slate-500 hover:text-slate-900"
+                                title="Edit comment"
                               >
                                 <Edit2 className="w-3 h-3" />
                               </button>
                             )}
                             <button
                               onClick={() => handleDeleteComment(comment.id)}
-                              className="p-1 text-[#66736C] hover:text-rose-600"
+                              className="p-1 text-slate-500 hover:text-rose-600"
+                              title="Delete comment"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
@@ -698,23 +762,120 @@ export const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
                             type="text"
                             value={editCommentText}
                             onChange={(e) => setEditCommentText(e.target.value)}
-                            className="flex-1 px-2 py-1 rounded border border-[#E3E7E2] text-xs text-[#18221E]"
+                            className="flex-1 px-2 py-1 rounded border border-slate-200 text-xs text-slate-900"
                           />
                           <button
                             onClick={() => handleUpdateComment(comment.id)}
-                            className="px-2 py-1 rounded bg-[#0B3D2E] text-white text-[11px] font-semibold"
+                            className="px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold"
                           >
                             Save
                           </button>
                           <button
                             onClick={() => setEditingCommentId(null)}
-                            className="px-2 py-1 rounded text-[#66736C] text-[11px]"
+                            className="px-2 py-1 rounded text-slate-500 text-[11px]"
                           >
                             Cancel
                           </button>
                         </div>
                       ) : (
-                        <p className="text-[#384640] leading-relaxed">{comment.content}</p>
+                        <p className="text-slate-700 leading-relaxed">{comment.content}</p>
+                      )}
+
+                      {/* Reply button */}
+                      {isAuthenticated && !comment.parent_comment_id && (
+                        <div className="pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => setReplyingTo({ id: comment.id, userName: comment.user_name })}
+                            className="text-[11px] text-slate-500 hover:text-slate-900 font-medium flex items-center gap-1 transition-colors"
+                          >
+                            <CornerDownRight className="w-3 h-3 text-slate-700" />
+                            Reply
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Threaded Nested Replies */}
+                      {comment.replies && comment.replies.length > 0 && (
+                        <div className="mt-2 pl-3.5 border-l-2 border-slate-200 space-y-2">
+                          {comment.replies.map((reply) => {
+                            const isReplyAuthor = user?.id === reply.user_id;
+                            const isEditingReply = editingCommentId === reply.id;
+
+                            return (
+                              <div
+                                key={reply.id}
+                                className="p-2.5 bg-[#FAFAF8] rounded-xl border border-slate-200 text-xs space-y-1"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <img
+                                      src={
+                                        reply.user_image ||
+                                        `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80`
+                                      }
+                                      alt={reply.user_name}
+                                      className="w-4 h-4 rounded-full object-cover"
+                                    />
+                                    <span className="font-bold text-slate-900 text-[11px]">{reply.user_name}</span>
+                                    <span className="text-[10px] text-slate-500">
+                                      {new Date(reply.created_at).toLocaleDateString()}
+                                    </span>
+                                  </div>
+
+                                  {(isReplyAuthor || isAdmin) && (
+                                    <div className="flex items-center gap-1">
+                                      {isReplyAuthor && !isEditingReply && (
+                                        <button
+                                          onClick={() => {
+                                            setEditingCommentId(reply.id);
+                                            setEditCommentText(reply.content);
+                                          }}
+                                          className="p-0.5 text-slate-500 hover:text-slate-900"
+                                          title="Edit reply"
+                                        >
+                                          <Edit2 className="w-2.5 h-2.5" />
+                                        </button>
+                                      )}
+                                      <button
+                                        onClick={() => handleDeleteComment(reply.id, comment.id)}
+                                        className="p-0.5 text-slate-500 hover:text-rose-600"
+                                        title="Delete reply"
+                                      >
+                                        <Trash2 className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {isEditingReply ? (
+                                  <div className="flex gap-2 pt-1">
+                                    <input
+                                      type="text"
+                                      value={editCommentText}
+                                      onChange={(e) => setEditCommentText(e.target.value)}
+                                      className="flex-1 px-2 py-1 rounded border border-slate-200 text-xs text-slate-900"
+                                    />
+                                    <button
+                                      onClick={() => handleUpdateComment(reply.id, comment.id)}
+                                      className="px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold"
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      onClick={() => setEditingCommentId(null)}
+                                      className="px-2 py-1 rounded text-slate-500 text-[11px]"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <p className="text-slate-700 leading-relaxed text-[11px]">{reply.content}</p>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   );

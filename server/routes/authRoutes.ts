@@ -26,8 +26,7 @@ router.post('/register', async (req, res) => {
     const password_hash = bcrypt.hashSync(password, 8);
     const userId = `usr-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
 
-    const isAdminEmail = ['anjalireal24@gmail.com', 'admin@travelwise.ai', 'admin@aitripplanner.com', 'amritis2415@gmail.com'].includes(email.toLowerCase());
-    const role = isAdminEmail ? 'admin' : 'user';
+    const role = userId === 'xXmpgQVQLZPto3d0kCsB0PXST7m1' ? 'admin' : 'user';
 
     const user = db.createUser({
       id: userId,
@@ -93,26 +92,30 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Demo 1-Click Login (Demo user or Admin)
+// Demo 1-Click Login (Standard traveler account only)
 router.post('/demo-login', async (req, res) => {
   try {
-    const { role = 'user' } = req.body;
-    const email = role === 'admin' ? 'admin@aitripplanner.com' : 'anjalireal24@gmail.com';
+    const email = 'anjalireal24@gmail.com';
 
     const userRecord = db.findUserByEmail(email);
     if (!userRecord) {
-      return res.status(404).json({ error: 'Demo account not initialized.' });
+      return res.status(404).json({ error: 'Demo traveler account not initialized.' });
     }
 
     const { password_hash, ...safeUser } = userRecord;
-    const preferences = db.getUserPreferences(safeUser.id);
-    const token = generateToken({ id: safeUser.id, email: safeUser.email, name: safeUser.name, role: safeUser.role });
+    // Enforce role is user for demo login
+    const normalizedUser = {
+      ...safeUser,
+      role: 'user',
+    };
+    const preferences = db.getUserPreferences(normalizedUser.id);
+    const token = generateToken({ id: normalizedUser.id, email: normalizedUser.email, name: normalizedUser.name, role: 'user' });
 
     return res.json({
-      user: safeUser,
+      user: normalizedUser,
       preferences,
       token,
-      message: `Signed in as demo ${role}`,
+      message: 'Signed in as demo traveler',
     });
   } catch (err: any) {
     return res.status(500).json({ error: 'Demo login failed.' });

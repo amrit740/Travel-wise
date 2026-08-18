@@ -113,26 +113,26 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-[#0B3D2E]/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
         />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#E3E7E2] overflow-hidden z-10 max-h-[90vh] flex flex-col"
+          className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 max-h-[90vh] flex flex-col"
         >
           {/* Header */}
-          <div className="p-6 bg-[#0B3D2E] text-[#F7F5EF] flex items-center justify-between border-b border-[#C8A96B]/30">
+          <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#C8A96B]/20 border border-[#C8A96B]/40 flex items-center justify-center">
-                <Accessibility className="w-5 h-5 text-[#C8A96B]" />
+              <div className="w-10 h-10 rounded-2xl bg-slate-800 border border-[#C59B27]/40 flex items-center justify-center">
+                <Accessibility className="w-5 h-5 text-[#E5C365]" />
               </div>
               <div>
-                <span className="text-[10px] uppercase tracking-widest text-[#C8A96B] font-semibold block">
+                <span className="text-[10px] uppercase tracking-widest text-[#E5C365] font-semibold block">
                   Inclusive Journey Design
                 </span>
-                <h2 className="font-serif-title text-2xl font-medium tracking-tight text-[#F7F5EF]">
+                <h2 className="font-serif-title text-2xl font-medium tracking-tight text-white">
                   Accessibility & Mobility Preferences
                 </h2>
               </div>
@@ -141,15 +141,15 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#F7F5EF] transition-colors"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Body */}
-          <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-[#F7F5EF]/50">
-            <p className="text-xs text-[#66736C] font-light leading-relaxed">
+          <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-[#FAFAF8]">
+            <p className="text-xs text-slate-500 font-light leading-relaxed">
               TravelWise automatically tailors itineraries, walking segments, and venue recommendations to ensure comfortable and seamless access for everyone.
             </p>
 
@@ -162,15 +162,15 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
                     onClick={() => toggleOption(opt.id)}
                     className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-4 ${
                       isChecked
-                        ? 'bg-white border-[#0B3D2E] shadow-sm'
-                        : 'bg-white/60 border-[#E3E7E2] hover:border-[#0B3D2E]/40'
+                        ? 'bg-white border-slate-900 shadow-sm'
+                        : 'bg-white/80 border-slate-200 hover:border-slate-400'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                           isChecked
-                            ? 'bg-[#0B3D2E] text-[#F7F5EF]'
+                            ? 'bg-slate-900 text-white'
                             : 'bg-slate-100 text-slate-500'
                         }`}
                       >
@@ -179,7 +179,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="font-semibold text-slate-900 text-xs">{opt.title}</h4>
-                          <span className="text-[10px] font-bold text-[#0B3D2E] bg-[#0B3D2E]/10 px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
                             {opt.tag}
                           </span>
                         </div>
@@ -192,7 +192,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
                     <div
                       className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-1 transition-colors ${
                         isChecked
-                          ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white'
+                          ? 'bg-slate-900 border-slate-900 text-white'
                           : 'border-slate-300 bg-white'
                       }`}
                     >
@@ -205,7 +205,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="p-4 bg-white border-t border-[#E3E7E2] flex items-center justify-between">
+          <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-between">
             <span className="text-xs text-slate-500">
               {selectedIds.length} accessibility filters active
             </span>
@@ -213,7 +213,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
             <button
               type="button"
               onClick={handleSave}
-              className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#176B50] text-[#F7F5EF] text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all"
+              className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all"
             >
               {isSaved ? (
                 <>
@@ -222,7 +222,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-[#C8A96B]" />
+                  <Sparkles className="w-4 h-4 text-[#E5C365]" />
                   <span>Apply Accessibility Filters</span>
                 </>
               )}

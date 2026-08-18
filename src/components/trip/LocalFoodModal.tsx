@@ -207,26 +207,26 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-[#0B3D2E]/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
         />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-[#E3E7E2] overflow-hidden z-10 max-h-[90vh] flex flex-col"
+          className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 max-h-[90vh] flex flex-col"
         >
           {/* Header */}
-          <div className="p-6 bg-[#0B3D2E] text-[#F7F5EF] flex items-center justify-between border-b border-[#C8A96B]/30">
+          <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#C8A96B]/20 border border-[#C8A96B]/40 flex items-center justify-center">
-                <Utensils className="w-5 h-5 text-[#C8A96B]" />
+              <div className="w-10 h-10 rounded-2xl bg-slate-800 border border-[#C59B27]/40 flex items-center justify-center">
+                <Utensils className="w-5 h-5 text-[#E5C365]" />
               </div>
               <div>
-                <span className="text-[10px] uppercase tracking-widest text-[#C8A96B] font-semibold block">
+                <span className="text-[10px] uppercase tracking-widest text-[#E5C365] font-semibold block">
                   Gastronomy Concierge
                 </span>
-                <h2 className="font-serif-title text-2xl font-medium tracking-tight text-[#F7F5EF]">
+                <h2 className="font-serif-title text-2xl font-medium tracking-tight text-white">
                   Local Food & Culinary Discovery
                 </h2>
               </div>
@@ -235,14 +235,14 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#F7F5EF] transition-colors"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Controls Bar */}
-          <div className="p-4 bg-[#F7F5EF] border-b border-[#E3E7E2] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             {/* Dietary Filter Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {(['All', 'Veg', 'Non-Veg', 'Vegan', 'Jain-Friendly'] as const).map((filter) => (
@@ -252,8 +252,8 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
                   onClick={() => setDietaryFilter(filter)}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
                     dietaryFilter === filter
-                      ? 'bg-[#0B3D2E] text-[#F7F5EF] shadow-xs'
-                      : 'bg-white text-[#66736C] hover:text-[#0B3D2E] border border-[#E3E7E2]'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
                   }`}
                 >
                   {filter}
@@ -267,7 +267,7 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
               <select
                 value={targetDay}
                 onChange={(e) => setTargetDay(Number(e.target.value))}
-                className="bg-white border border-[#E3E7E2] rounded-xl px-2.5 py-1 text-xs font-semibold text-[#0B3D2E] focus:outline-none"
+                className="bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none"
               >
                 {(trip.itinerary_days || []).map((d) => (
                   <option key={d.day_number} value={d.day_number}>
@@ -279,14 +279,14 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
           </div>
 
           {/* Food Items List */}
-          <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-[#F7F5EF]/30">
+          <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-[#FAFAF8]">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredFoods.map((item) => {
                 const isAdded = addedIds.includes(item.id);
                 return (
                   <div
                     key={item.id}
-                    className="bg-white rounded-2xl border border-[#E3E7E2] p-4 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#0B3D2E]/40 transition-all"
+                    className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between space-y-3 hover:border-slate-400 transition-all"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
@@ -321,7 +321,7 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
                       </p>
 
                       <div className="text-[11px] text-slate-500 space-y-0.5 pt-1 border-t border-slate-100">
-                        <p className="font-medium text-[#0B3D2E]">
+                        <p className="font-medium text-slate-900">
                           📍 <strong>Best at:</strong> {item.famousPlace}
                         </p>
                         <p className="text-slate-400">📏 {item.distanceKm}</p>
@@ -340,7 +340,7 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
                         className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                           isAdded
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-[#0B3D2E] hover:bg-[#176B50] text-[#F7F5EF] shadow-xs active:scale-95'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white shadow-xs active:scale-95'
                         }`}
                       >
                         {isAdded ? (
@@ -352,7 +352,7 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
                           <span>Adding...</span>
                         ) : (
                           <>
-                            <Plus className="w-3.5 h-3.5 text-[#C8A96B]" />
+                            <Plus className="w-3.5 h-3.5 text-[#E5C365]" />
                             <span>Add to Day {targetDay}</span>
                           </>
                         )}
@@ -365,12 +365,12 @@ export const LocalFoodModal: React.FC<LocalFoodModalProps> = ({ isOpen, onClose,
           </div>
 
           {/* Footer */}
-          <div className="p-4 bg-white border-t border-[#E3E7E2] flex justify-between items-center text-xs text-slate-500">
+          <div className="p-4 bg-white border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
             <span>✨ Showing {filteredFoods.length} authentic dishes curated for {trip.destination}</span>
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2 rounded-xl bg-[#0B3D2E] text-[#F7F5EF] font-semibold hover:bg-[#176B50] transition-colors"
+              className="px-5 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition-colors"
             >
               Done
             </button>

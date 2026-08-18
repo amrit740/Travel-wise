@@ -17,7 +17,7 @@ import { Trip, User, UserPreferences, SavedPlace } from '../types';
  */
 export async function syncUserToFirestore(user: User, preferences?: UserPreferences | null) {
   try {
-    if (!user || !user.id) return;
+    if (!db || !user || !user.id) return;
     const userRef = doc(db, 'users', user.id);
     await setDoc(
       userRef,
@@ -42,7 +42,7 @@ export async function syncUserToFirestore(user: User, preferences?: UserPreferen
  */
 export async function syncTripToFirestore(trip: Trip) {
   try {
-    if (!trip || !trip.id) return;
+    if (!db || !trip || !trip.id) return;
     const tripRef = doc(db, 'trips', trip.id);
     await setDoc(
       tripRef,
@@ -62,7 +62,7 @@ export async function syncTripToFirestore(trip: Trip) {
  */
 export async function getTripFromFirestore(tripId: string): Promise<Trip | null> {
   try {
-    if (!tripId) return null;
+    if (!db || !tripId) return null;
     const tripRef = doc(db, 'trips', tripId);
     const snap = await getDoc(tripRef);
     if (snap.exists()) {
@@ -79,7 +79,7 @@ export async function getTripFromFirestore(tripId: string): Promise<Trip | null>
  */
 export async function getUserTripsFromFirestore(userId: string): Promise<Trip[]> {
   try {
-    if (!userId) return [];
+    if (!db || !userId) return [];
     const tripsCol = collection(db, 'trips');
     const q = query(tripsCol, where('user_id', '==', userId));
     const snap = await getDocs(q);
@@ -97,7 +97,7 @@ export async function getUserTripsFromFirestore(userId: string): Promise<Trip[]>
  */
 export async function deleteTripFromFirestore(tripId: string) {
   try {
-    if (!tripId) return;
+    if (!db || !tripId) return;
     const tripRef = doc(db, 'trips', tripId);
     await deleteDoc(tripRef);
   } catch (err) {

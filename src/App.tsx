@@ -35,7 +35,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-4 border-[#0B3D2E] border-t-transparent animate-spin" />
+        <div className="w-8 h-8 rounded-full border-4 border-slate-900 border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -44,7 +44,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
     return <Navigate to="/login" replace />;
   }
 
-  if (adminOnly && user?.role !== 'admin' && !checkIsAdmin(user)) {
+  if (adminOnly && !checkIsAdmin(user)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -57,7 +57,7 @@ export default function App() {
       <AuthProvider>
         <TripProvider>
           <Router>
-            <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-orange-500 selection:text-white">
+            <div className="min-h-screen bg-[#FAFAF8] text-slate-900 flex flex-col font-sans selection:bg-slate-900 selection:text-white">
               <Navbar />
               <main className="flex-1 pb-16 md:pb-0">
                 <Routes>

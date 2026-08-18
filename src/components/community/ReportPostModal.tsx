@@ -63,22 +63,22 @@ export const ReportPostModal: React.FC<ReportPostModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E3E7E2] overflow-hidden"
+          className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E3E7E2] bg-rose-50/50">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-rose-50/50">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#18221E]">Report Community Content</h3>
-                <p className="text-[11px] text-[#66736C] line-clamp-1">{postTitle || 'Flag post for moderation'}</p>
+                <h3 className="text-sm font-bold text-slate-900">Report Community Content</h3>
+                <p className="text-[11px] text-slate-500 line-clamp-1">{postTitle || 'Flag post for moderation'}</p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-[#66736C] hover:text-[#18221E] rounded-full hover:bg-black/5"
+              className="p-1.5 text-slate-400 hover:text-slate-900 rounded-full hover:bg-slate-100"
             >
               <X className="w-4 h-4" />
             </button>
@@ -89,8 +89,8 @@ export const ReportPostModal: React.FC<ReportPostModalProps> = ({
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h4 className="text-base font-bold text-[#18221E]">Report Received</h4>
-              <p className="text-xs text-[#66736C]">
+              <h4 className="text-base font-bold text-slate-900">Report Received</h4>
+              <p className="text-xs text-slate-500">
                 Thank you for keeping TravelWise safe. Our moderators will review this content shortly.
               </p>
             </div>
@@ -103,7 +103,7 @@ export const ReportPostModal: React.FC<ReportPostModalProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#18221E] mb-2">
+                <label className="block text-xs font-semibold text-slate-900 mb-2">
                   Select a reason for reporting:
                 </label>
                 <div className="space-y-2">
@@ -113,7 +113,7 @@ export const ReportPostModal: React.FC<ReportPostModalProps> = ({
                       className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
                         selectedReason === r.id
                           ? 'border-rose-500 bg-rose-50/60 font-semibold text-rose-950'
-                          : 'border-[#E3E7E2] hover:bg-[#F7F5EF] text-[#18221E]'
+                          : 'border-slate-200 hover:bg-slate-50 text-slate-800'
                       }`}
                     >
                       <input
@@ -131,7 +131,7 @@ export const ReportPostModal: React.FC<ReportPostModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#18221E] mb-1.5">
+                <label className="block text-xs font-semibold text-slate-900 mb-1.5">
                   Additional Details (Optional)
                 </label>
                 <textarea
@@ -139,23 +139,23 @@ export const ReportPostModal: React.FC<ReportPostModalProps> = ({
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Provide context to help our team investigate..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#E3E7E2] text-xs text-[#18221E] focus:outline-none focus:border-rose-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-rose-500"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3E7E2]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={isSubmitting}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#66736C] hover:bg-[#F7F5EF]"
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm hover:bg-rose-700 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold shadow-sm hover:bg-rose-700 disabled:opacity-50 transition-colors"
                 >
                   {isSubmitting ? (
                     <>

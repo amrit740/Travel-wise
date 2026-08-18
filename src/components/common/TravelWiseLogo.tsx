@@ -16,12 +16,12 @@ export const TravelWiseLogo: React.FC<TravelWiseLogoProps> = ({
   className = '',
 }) => {
   const isDark = theme === 'dark';
-  const travelColor = isDark ? '#FFFFFF' : '#0B3D2E';
-  const wiseColor = isDark ? '#E5BD68' : '#C8A96B';
-  const taglineColor = isDark ? '#DFCA9B' : '#2D3A34';
-  const monogramGreen = isDark ? '#FFFFFF' : '#0B3D2E';
-  const mountainGreen = isDark ? '#062219' : '#082C21';
-  const treeColor = isDark ? '#FFFFFF' : '#062219';
+  const travelColor = isDark ? '#FFFFFF' : '#0F172A';
+  const wiseColor = isDark ? '#E5BD68' : '#C59B27';
+  const taglineColor = isDark ? '#DFCA9B' : '#475569';
+  const monogramGreen = isDark ? '#FFFFFF' : '#0F172A';
+  const mountainGreen = isDark ? '#1E293B' : '#334155';
+  const treeColor = isDark ? '#FFFFFF' : '#1E293B';
 
   // Size mapping for emblem only (slightly larger & more prominent)
   const emblemSizes = {

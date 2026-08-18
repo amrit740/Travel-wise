@@ -302,7 +302,25 @@ export class CommunityService {
               list.push({ id: docSnap.id, ...docSnap.data() } as CommunityComment);
             });
             list.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-            onCommentsUpdate(list);
+            
+            // Build threaded hierarchy
+            const rootComments: CommunityComment[] = [];
+            const replyMap = new Map<string, CommunityComment[]>();
+            list.forEach((c) => {
+              if (c.parent_comment_id) {
+                const existing = replyMap.get(c.parent_comment_id) || [];
+                existing.push(c);
+                replyMap.set(c.parent_comment_id, existing);
+              } else {
+                rootComments.push({ ...c, replies: c.replies || [] });
+              }
+            });
+            const structured = rootComments.map((root) => ({
+              ...root,
+              replies: replyMap.get(root.id) || root.replies || [],
+            }));
+
+            onCommentsUpdate(structured);
           },
           () => {
             isFirestoreActive = false;
@@ -329,14 +347,15 @@ export class CommunityService {
   }
 
   /**
-   * Add a comment
+   * Add a comment (supports threaded replies)
    */
   static async addComment(
     postId: string,
     content: string,
+    parentCommentId?: string,
     user?: { id: string; name: string; profile_image?: string }
   ): Promise<CommunityComment> {
-    const res = await apiCommunity.addComment(postId, content);
+    const res = await apiCommunity.addComment(postId, content, parentCommentId);
     const comment = res.comment as CommunityComment;
 
     try {
@@ -446,6 +465,93 @@ export class CommunityService {
     } catch (error) {
       console.error('Error fetching saved posts:', error);
       return [];
+    }
+  }
+
+  /**
+   * Toggle Follow User
+   */
+  static async toggleFollow(userId: string): Promise<{
+    is_following: boolean;
+    followers_count: number;
+    following_count: number;
+    message: string;
+  }> {
+    return apiCommunity.toggleFollow(userId);
+  }
+
+  /**
+   * Get user's followers
+   */
+  static async getFollowers(userId: string): Promise<any[]> {
+    try {
+      const res = await apiCommunity.getFollowers(userId);
+      return res.followers || [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Get user's following list
+   */
+  static async getFollowing(userId: string): Promise<any[]> {
+    try {
+      const res = await apiCommunity.getFollowing(userId);
+      return res.following || [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Get notifications for current user
+   */
+  static async getNotifications(): Promise<{ notifications: any[]; unread_count: number }> {
+    try {
+      const res = await apiCommunity.getNotifications();
+      return {
+        notifications: res.notifications || [],
+        unread_count: res.unread_count || 0,
+      };
+    } catch {
+      return { notifications: [], unread_count: 0 };
+    }
+  }
+
+  /**
+   * Mark notification as read
+   */
+  static async markNotificationRead(id: string): Promise<boolean> {
+    try {
+      const res = await apiCommunity.markNotificationRead(id);
+      return res.success;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Mark all notifications as read
+   */
+  static async markAllNotificationsRead(): Promise<boolean> {
+    try {
+      const res = await apiCommunity.markAllNotificationsRead();
+      return res.success;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Delete notification
+   */
+  static async deleteNotification(id: string): Promise<boolean> {
+    try {
+      const res = await apiCommunity.deleteNotification(id);
+      return res.success;
+    } catch {
+      return false;
     }
   }
 

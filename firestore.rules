@@ -1,15 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Primary Admin check (UID or Admin Emails)
+    // Primary Admin check (Authoritative single admin UID)
     function isAdmin() {
-      return request.auth != null && (
-        request.auth.uid == 'XC8gCPzcvGMKBiIfRc5Q6X59VV63' ||
-        request.auth.token.email == 'anjalireal24@gmail.com' ||
-        request.auth.token.email == 'admin@travelwise.ai' ||
-        request.auth.token.email == 'admin@aitripplanner.com' ||
-        request.auth.token.email == 'amritis2415@gmail.com'
-      );
+      return request.auth != null && request.auth.uid == 'xXmpgQVQLZPto3d0kCsB0PXST7m1';
     }
 
     // Helper to check if request is authenticated

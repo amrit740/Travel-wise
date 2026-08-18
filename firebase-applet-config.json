@@ -1,12 +1,9 @@
 {
-  "projectId": "travelwise-9fe0f",
-  "appId": "1:629845926186:web:498f339af41ca288eb3e53",
-  "apiKey": "AIzaSyCoI0LC4xS3UZ8fcqlDBHQPNdwHKUZCxAc",
-  "authDomain": "travelwise-9fe0f.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-travelwise-ed34b01a-eaaa-4d21-8773-87323bef6330",
-  "storageBucket": "travelwise-9fe0f.firebasestorage.app",
-  "messagingSenderId": "629845926186",
-  "measurementId": "",
-  "oAuthClientId": "629845926186-nop0f5762l1ee345d3nhkenkjv9d1p16.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "travel-d2172",
+  "appId": "1:658175787024:web:df4a8a511a2ff5f7f24a95",
+  "apiKey": "AIzaSyCdVaCjTa5eWXEpMudgAPxwt6L3fApx5M4",
+  "authDomain": "travel-d2172.firebaseapp.com",
+  "storageBucket": "travel-d2172.firebasestorage.app",
+  "messagingSenderId": "658175787024",
+  "measurementId": "G-7HHXZW0R66"
 }
